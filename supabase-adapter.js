@@ -216,7 +216,7 @@
     async can(permission) { return this.canEdit(); },
     async profiles(ids) { const { data } = await client.from('user_profiles').select('id,full_name').in('id', ids); return Object.fromEntries((data || []).map(p => [p.id, { name: p.full_name }])); },
     async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
-    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/#reset' }); if (error) throw error; },
+    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/reset.html' }); if (error) throw error; },
     async updatePassword(password) { const { error } = await client.auth.updateUser({ password }); if (error) throw error; },
     async signOut() { await client.auth.signOut(); }
   };
