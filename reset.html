@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Svara — Reset password</title>
+<style>
+body{margin:0;background:#86151b;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100vh}
+.card{width:min(420px,calc(100% - 40px));background:#fff;color:#241418;border-radius:20px;padding:28px;box-sizing:border-box}
+h1{color:#86151b;margin-top:0}label{display:block;margin:14px 0 6px}input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d9c0a0;border-radius:10px;font-size:16px}
+button{width:100%;margin-top:18px;padding:13px;border:0;border-radius:10px;background:#e5b85c;color:#241418;font-weight:700;font-size:16px}
+#msg{margin-top:14px;color:#86151b}
+</style>
+</head>
+<body><main class="card"><h1>Svara</h1><p>Set a new password for your owner account.</p>
+<form id="f"><label>New password</label><input id="p" type="password" minlength="8" required autocomplete="new-password"><label>Confirm password</label><input id="c" type="password" minlength="8" required autocomplete="new-password"><button>Update password</button></form><p id="msg"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const client=supabase.createClient('https://aqermvbzsbhmcliiiihp.supabase.co','sb_publishable_f9FPt68n-ydFw6uIVSgwzw_dHXX8d2o');
+document.querySelector('#f').onsubmit=async e=>{e.preventDefault();const p=document.querySelector('#p').value,c=document.querySelector('#c').value,m=document.querySelector('#msg');if(p.length<8)return m.textContent='Use at least 8 characters.';if(p!==c)return m.textContent='Passwords do not match.';const {error}=await client.auth.updateUser({password:p});m.textContent=error?error.message:'Password updated. You can now return to the Svara app and sign in.';if(!error)e.target.remove()};
+</script></body></html>
