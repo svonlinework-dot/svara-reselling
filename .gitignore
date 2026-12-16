@@ -1,0 +1,9 @@
+node_modules/
+.gradle-home/
+.npm-cache/
+.capacitor/
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+phone-test.png

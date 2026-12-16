@@ -222,6 +222,17 @@
   };
   const assets = {
     async upload(file) {
+      const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'];
+      if (!file || !allowed.includes(file.type)) {
+        const error = new Error('Use JPG, PNG, WebP, or MP4 files only.');
+        error.code = 'invalid_argument';
+        throw error;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        const error = new Error('File is too large. Maximum size is 5 MB.');
+        error.code = 'invalid_argument';
+        throw error;
+      }
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`;
       const { error } = await client.storage.from('product-images').upload(path, file, { upsert: true, contentType: file.type });
       if (error) throw error;

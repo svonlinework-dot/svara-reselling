@@ -216,11 +216,23 @@
     async can(permission) { return this.canEdit(); },
     async profiles(ids) { const { data } = await client.from('user_profiles').select('id,full_name').in('id', ids); return Object.fromEntries((data || []).map(p => [p.id, { name: p.full_name }])); },
     async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
-    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); if (error) throw error; },
+    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/reset.html' }); if (error) throw error; },
+    async updatePassword(password) { const { error } = await client.auth.updateUser({ password }); if (error) throw error; },
     async signOut() { await client.auth.signOut(); }
   };
   const assets = {
     async upload(file) {
+      const allowed = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4'];
+      if (!file || !allowed.includes(file.type)) {
+        const error = new Error('Use JPG, PNG, WebP, or MP4 files only.');
+        error.code = 'invalid_argument';
+        throw error;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        const error = new Error('File is too large. Maximum size is 5 MB.');
+        error.code = 'invalid_argument';
+        throw error;
+      }
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '-')}`;
       const { error } = await client.storage.from('product-images').upload(path, file, { upsert: true, contentType: file.type });
       if (error) throw error;
