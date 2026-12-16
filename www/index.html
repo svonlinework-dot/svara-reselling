@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Svara Reselling</title>
+<meta name="description" content="Svara Reselling — premium sarees for reselling partners and wholesale buyers.">
+<link rel="icon" type="image/jpeg" href="svara-icon.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-adapter.js"></script>
+<style>
+/* VOICE: a trusted silk shop's counter: warm, exact, unhurried; money and stock always plain and checkable.
+   IDEA: the shop's bound order book and the folded saree on the counter, edged with a zari temple border.
+   PICTURE: each saree drawn (or photographed) in its five catalogue views, large, in a swipeable strip.
+   COLOUR and TYPE: kumkum maroon leads for reselling, peacock blue marks wholesale, temple gold accents; Marcellus titles, Hind body.
+   LAYOUT: one calm column for phones, header with zari border, bottom tab bar; two columns from 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140b10);--bg2:light-dark(#f7f1ec,#1f1218);--card:light-dark(#ffffff,#22141b);
+--ink:light-dark(#241418,#f5e9e4);--mute:light-dark(#6e5a5f,#b9a6a8);--line:light-dark(#ead9d2,#3a252e);
+--mar:#6b1430;--mar2:light-dark(#8c1d3f,#c0476b);--gold:#c9932b;--gold2:light-dark(#9a6b12,#e2b357);
+--pea:#0b4f6c;--pea2:light-dark(#0b5f82,#56acd0);--ok:light-dark(#1d6b3a,#6fcf93);--warn:light-dark(#9a5b00,#f0b34a);--bad:light-dark(#a3142d,#ff7d8f);
+--mode:var(--mar2);--modebg:var(--mar)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body.wh{--mode:#a87822;--modebg:#4b0d1d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:24px}h3{font-size:19px}
+a{color:var(--mode)}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+/* header */
+.top{background:var(--modebg);color:#fff;position:sticky;top:0;z-index:20}
+.top .in{display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);max-width:1240px;margin:auto}
+.logo{width:38px;height:38px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-family:Marcellus;font-size:17px;overflow:hidden;flex:none;border:1.5px solid var(--gold)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand{flex:1;line-height:1.15}.brand b{font-family:Marcellus;font-weight:400;font-size:19px;display:block}.brand small{opacity:.85;font-size:13px}
+.zari{height:12px;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12 12 2 24 12Z' fill='%236b1430'/%3E%3Ccircle cx='12' cy='9' r='1.6' fill='%23f3d9a0'/%3E%3C/svg%3E") repeat-x bottom;border-top:2px solid #f3d9a0}
+body.wh .zari{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12 12 2 24 12Z' fill='%230b4f6c'/%3E%3Ccircle cx='12' cy='9' r='1.6' fill='%23f3d9a0'/%3E%3C/svg%3E")}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.top .pill{background:#ffffff22;color:#fff;border-color:#ffffff44}
+main{max-width:1240px;margin:auto;padding:16px max(4vw,14px) 24px}
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nav a{flex:1;text-align:center;text-decoration:none;color:var(--mute);font-size:13px;padding:6px 2px;border-radius:10px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.nav a svg{width:23px;height:23px}
+.nav a.on{color:var(--mode);font-weight:700}
+.nav .ct{position:absolute;top:2px;right:calc(50% - 22px);background:var(--gold);color:#241418;font-size:11px;border-radius:99px;padding:0 6px;font-weight:700}
+/* basic blocks */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.mute{color:var(--mute)}.small{font-size:14px}.tiny{font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--mode);border-color:var(--mode);color:#fff}
+.btn.g{background:var(--gold);border-color:var(--gold);color:#241418}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn.d{color:var(--bad)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.full{width:100%}
+label.f{display:block;font-size:14px;font-weight:600;margin:10px 0 0}
+label.f .h{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);margin-top:4px}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--mode)}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:500}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:38px;cursor:pointer;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--mode);border-color:var(--mode);color:#fff}
+.note{background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:14px;border-left:4px solid var(--gold)}
+.note.bad{border-color:var(--bad)}.note.ok{border-color:var(--ok)}
+.sample{display:inline-block;font-size:12px;font-weight:700;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:0 6px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+/* home */
+.hero{border-radius:18px;overflow:hidden;background:var(--mar);color:#fff;position:relative}
+.hero .in{padding:20px 18px 18px;position:relative;z-index:1}
+.hero svg.bgart{position:absolute;right:-30px;top:-10px;height:115%;opacity:.95}
+.entries{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.entry{border-radius:16px;padding:16px;color:#fff;text-decoration:none;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.entry b{font-family:Marcellus;font-weight:400;font-size:22px;display:block}
+.entry span{font-size:14px;opacity:.92}
+.entry.r{background:linear-gradient(160deg,#8f1f3e,#4d0b20)}.entry.w{background:linear-gradient(160deg,#7b5520,#3f0a19)}
+.entry .bd{position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink);display:block}
+.kpi b{font-size:28px;font-family:Marcellus;font-weight:400;display:block;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.alert b{color:var(--bad)}
+/* catalogue */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,210px),1fr));gap:12px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink);display:flex;flex-direction:column}
+.pc .im{aspect-ratio:4/5;background:var(--bg2);position:relative}
+.pc .im>svg,.pc .im>img,.media>svg,.media>img,.media>video{width:100%;height:100%;display:block;object-fit:cover}
+.pc .b{padding:8px 10px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.pc .nm{font-weight:600;line-height:1.25;font-size:15px}
+.pc .pr{font-size:18px;font-weight:700;color:var(--mode);margin-top:auto}
+.badge{position:absolute;left:8px;top:8px;font-size:12px;font-weight:700;border-radius:8px;padding:2px 8px;background:#fff;color:#241418}
+.badge.out{background:#a3142d;color:#fff}.badge.low{background:#f0b34a}
+.sk{background:linear-gradient(90deg,var(--bg2),var(--line),var(--bg2));background-size:200% 100%;animation:sh 1.3s infinite;border-radius:14px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* product */
+.pd{display:grid;gap:16px}
+@media(min-width:900px){.pd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.pd .gal{position:sticky;top:90px}}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none}
+.strip .media{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/5;background:var(--bg2);position:relative}
+.strip .media .vl{position:absolute;left:10px;bottom:10px;background:#000a;color:#fff;border-radius:8px;padding:2px 10px;font-size:13px}
+.thumbs{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.thumbs button{flex:none;border:2px solid var(--line);border-radius:10px;padding:0;width:58px;height:72px;overflow:hidden;background:var(--bg2);cursor:pointer}
+.thumbs button.on{border-color:var(--mode)}
+.thumbs svg,.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.price{font-size:32px;font-weight:700;color:var(--mode);line-height:1.1}
+.spec td:first-child{color:var(--mute);width:40%}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;overflow:hidden;width:max-content}
+.qty button{width:44px;height:44px;border:0;background:var(--bg2);font-size:20px;cursor:pointer}
+.qty input{width:64px;border:0;margin:0;text-align:center;border-radius:0}
+/* orders */
+.oc{display:block;text-decoration:none;color:var(--ink)}
+.st{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap;display:inline-block;color:#fff}
+.tl{display:flex;gap:0;overflow-x:auto;padding:6px 0}
+.tl div{flex:1 0 74px;text-align:center;font-size:12px;color:var(--mute);position:relative;padding-top:20px}
+.tl div::before{content:"";position:absolute;top:5px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--line);transform:translateX(-50%);z-index:1}
+.tl div::after{content:"";position:absolute;top:10px;left:-50%;right:50%;height:2px;background:var(--line)}
+.tl div:first-child::after{display:none}
+.tl div.d{color:var(--ink);font-weight:600}.tl div.d::before,.tl div.d::after{background:var(--mode)}
+.sum td{border:0;padding:3px 0}.sum tr.t td{border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:17px}
+.bar{height:10px;border-radius:5px;background:var(--mode)}
+.bars .r{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+/* sheet */
+.ov{position:fixed;inset:0;background:#0008;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sh{border-radius:18px}}
+.sh .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:var(--bg);padding:6px 0;z-index:2}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#241418;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;max-width:92vw;font-size:15px;box-shadow:0 6px 20px #0004}
+.toast.bad{background:#a3142d}
+.empty{text-align:center;padding:34px 16px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-family:Marcellus;font-weight:400;font-size:20px;margin-bottom:4px}
+.inv{background:#fff;color:#222;padding:14px;border-radius:10px;border:1px solid #ddd;font-size:14px}
+.inv table{font-size:13px}.inv th,.inv td{border-color:#ddd;color:#222}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(min-width:900px){.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}}
+
+/* polish */
+body{-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+.card,.kpi,.pc{box-shadow:0 1px 2px #2414180a,0 6px 18px #6b143010;border-color:light-dark(#efe3dc,#3a252e)}
+.top{box-shadow:0 2px 12px #0003}
+.logo{background:none;border:0;width:42px;height:42px}
+.logo svg{width:100%;height:100%;display:block}
+.brand b{letter-spacing:.02em}
+.brand small{letter-spacing:.04em;opacity:.8}
+.top .pill{font-weight:500;font-size:12px;padding:2px 9px}
+.hero2{border-radius:20px;overflow:hidden;background:radial-gradient(120% 140% at 100% 0,#8c1d3f 0,#5a0f27 55%,#3d0a1b 100%);color:#fff;position:relative;box-shadow:0 10px 30px #5a0f2733}
+.hero2 .pat{position:absolute;inset:0;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='56'%3E%3Cpath d='M23 8c9 0 12 13 5 20-4 5-12 4-12-3 0-6 7-6 7-17z' fill='%23e8c06a'/%3E%3C/svg%3E");-webkit-mask:linear-gradient(90deg,transparent 25%,#000 85%);mask:linear-gradient(90deg,transparent 25%,#000 85%)}
+.hero2 .in{position:relative;padding:22px 20px 26px;display:flex;gap:16px;align-items:center}
+.hero2 .cr{width:72px;height:72px;flex:none}
+.hero2 .eb{font-size:13px;letter-spacing:.06em;color:#f3d9a0}
+.hero2 h1{margin:2px 0 4px;font-size:clamp(28px,7vw,40px)}
+.hero2 p{margin:0;opacity:.88;font-size:15px}
+.hero2 .zb{height:10px;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 10 12 1 24 10Z' fill='%233d0a1b'/%3E%3C/svg%3E") repeat-x bottom;position:relative}
+.entry{min-height:170px;box-shadow:0 8px 22px #0002}
+.entry .ic{width:40px;height:40px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;margin-bottom:10px;border:1px solid #f3d9a066}
+.entry .ic svg{width:22px;height:22px}
+.entry .go{display:inline-flex;align-self:flex-start;background:#ffffff1f;border:1px solid #ffffff40;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:10px}
+.entry .wm{position:absolute;right:-18px;top:-12px;width:110px;opacity:.12}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:24px 0 10px}
+.sec h2{margin:0}.sec span{font-size:14px;color:var(--mute)}
+.kpi{padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.kpi .kh{display:flex;align-items:center;justify-content:space-between;color:var(--mute)}
+.kpi .kh svg{width:20px;height:20px;color:var(--gold2)}
+.kpi b{font-size:30px}
+.kpi.alert{border-color:light-dark(#f0c9d0,#6b2433)}.kpi.alert b{color:var(--bad)}
+.kpi.alert .kh::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.pc{border-radius:16px;transition:transform .15s}
+.pc:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}.pc:hover{transform:none}}
+.pc .b{padding:10px 12px 14px}
+.pc .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:Marcellus,serif;font-weight:400;font-size:16px}
+.pc .pr{font-size:19px;padding-top:6px}
+.pc .smp{position:absolute;right:8px;top:8px;font-size:11px;font-weight:700;background:#fffffff0;color:#9a5b00;border-radius:6px;padding:1px 6px}
+.btn{border-radius:10px;letter-spacing:.01em;transition:filter .15s}
+.btn.p{box-shadow:0 4px 12px color-mix(in srgb,var(--mode) 30%,transparent)}
+.btn:hover{filter:brightness(1.05)}
+.foot{max-width:1240px;margin:8px auto 0;padding:22px max(4vw,14px) 8px;color:var(--mute);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+.foot b{display:block;font-family:Marcellus;font-weight:400;font-size:17px;color:var(--ink)}
+.inv .ih{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:3px double #c9932b;padding-bottom:10px;flex-wrap:wrap}
+.inv .ih .cr{width:54px;height:54px;flex:none}.inv .cr svg,.hero2 .cr svg{width:100%;height:100%;display:block}
+.inv .ttl{font-family:Marcellus,serif;font-size:22px;color:#6b1430}
+.inv .box{border:1px solid #e5d6cc;border-radius:8px;padding:8px 10px}
+.inv thead th{background:#6b1430;color:#fff}
+.inv .sign{display:flex;justify-content:space-between;gap:10px;margin-top:22px;font-size:12px;align-items:flex-end}
+/* Svara premium finish: quiet surfaces, generous rhythm, and the supplied mark as the brand anchor. */
+:root{--bg:light-dark(#fbfaf8,#140b10);--bg2:light-dark(#f4efe9,#1f1218);--card:light-dark(#fff,#22141b);--line:light-dark(#e8ded7,#3a252e)}
+body{--mode:#8b1e3f;--modebg:#6b1430}
+body.wh{--mode:#c9932b;--modebg:#5a0f27}
+/* Extracted from the Svara logo: warm red-maroon and antique gold. */
+:root{--mar:#86151b;--mar2:#a0202a;--gold:#e5b85c;--gold2:#f0c86e;--pea:#86151b;--pea2:#e5b85c}
+body{--mode:#a0202a;--modebg:#86151b}
+body.wh{--mode:#e5b85c;--modebg:#86151b}
+.hero2{background:radial-gradient(120% 140% at 100% 0,#a0202a 0,#86151b 56%,#5e0e14 100%)}
+.entry.r{background:linear-gradient(160deg,#a0202a,#86151b)}
+.entry.w{background:linear-gradient(160deg,#b8832e,#86151b)}
+.top{background:rgba(134,21,27,.96)}
+body{letter-spacing:-.005em}
+.top{background:rgba(107,20,48,.94);backdrop-filter:saturate(140%) blur(18px);-webkit-backdrop-filter:saturate(140%) blur(18px)}
+.top .in{padding-top:12px;padding-bottom:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:#6b1430;box-shadow:0 4px 14px #21071355;overflow:hidden}
+.logo img{object-fit:cover;object-position:center;transform:none}
+.brand-mark{width:100%;height:100%;display:block;object-fit:cover;object-position:center;transform:none}
+.card,.kpi,.pc{border-radius:18px;box-shadow:0 1px 2px #2414180a,0 10px 30px #6b14300d}
+.btn{min-height:46px;border-radius:13px}
+.input, input,select,textarea{border-radius:13px}
+.nav{background:rgba(255,255,255,.9);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav{padding-top:7px;box-shadow:0 -8px 24px #2414180a}
+.nav a{min-height:54px;font-size:12px;transition:color .18s,transform .18s}
+.nav a.on{transform:translateY(-1px)}
+.nav a.on::before{content:"";position:absolute;top:-7px;width:24px;height:3px;border-radius:99px;background:var(--mode)}
+.pc .im{background:linear-gradient(145deg,var(--bg2),var(--line))}
+.pc .b{gap:4px}
+.pc .nm{letter-spacing:.01em}
+.entry,.hero2{isolation:isolate}
+@media(max-width:600px){main{padding-top:12px}.hero2 .in{padding:18px 16px 22px}.entries{gap:9px}.entry{padding:14px;min-height:158px}.entry b{font-size:20px}.card{padding:13px}}
+.hero2{border-radius:24px;box-shadow:0 16px 38px #5a0f2726}
+.hero2 .cr{border-radius:20px;overflow:hidden;background:#6b1430;border:1px solid #f3d9a055;box-shadow:0 8px 18px #21071344}
+.hero2 .cr img{width:100%;height:100%;object-fit:cover;object-position:center;transform:none}
+@media(prefers-color-scheme:dark){.nav{background:rgba(34,20,27,.9)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in"><div class="logo" id="logo"></div><div class="brand"><b id="bname">Svara Reselling</b><small id="bsub">Premium sarees · reseller catalogue</small></div><span class="pill" id="rolePill">Loading…</span></div><div class="zari"></div></header>
+<main id="main"><div class="grid g2"><div class="sk" style="height:180px"></div><div class="sk" style="height:180px"></div></div><p class="mute">Opening the shop…</p></main>
+<footer class="foot" id="foot"></footer>
+<nav class="nav" id="nav" aria-label="Main"></nav>
+<div id="ovl"></div>
+<script>
+{
+/* ---------- utilities ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const int=v=>Math.max(0,Math.floor(num(v)));
+const inr=n=>'₹'+num(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fmtD=ts=>{if(!ts)return '';const d=typeof ts==='string'?new Date(ts+'T00:00'):new Date(ts);return isNaN(d)?'':d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+const fmtDT=ts=>ts?new Date(ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+const rid=(n=6)=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem('svsh_'+k);return v==null?d:JSON.parse(v)}catch{return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem('svsh_'+k,JSON.stringify(v))}catch{}};
+const normPhone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))d=d.slice(2);if(d.length===11&&d.startsWith('0'))d=d.slice(1);return d};
+const phoneOk=p=>/^[6-9]\d{9}$/.test(normPhone(p));
+const pinOk=p=>/^[1-9]\d{5}$/.test(String(p||'').trim());
+const showPhone=p=>{const d=normPhone(p);return d.length===10?`+91 ${d.slice(0,5)} ${d.slice(5)}`:String(p||'')};
+const wa=(phone,text)=>{const d=normPhone(phone);return 'https://wa.me/'+(d.length===10?'91'+d:'')+'?text='+encodeURIComponent(text)};
+const STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
+const VIEWS=[['flat','Flat-lay'],['pallu','Pallu'],['border','Border'],['body','Body'],['blouse','Blouse']];
+const PAYM=['UPI','Google Pay','PhonePe','Paytm','Bank transfer (NEFT/IMPS/RTGS)','Cash','Cheque','Other'];
+const ST={new:['New','#5b6472'],pay_pending:['Payment pending','#b26a00'],paid:['Paid','#1d6b3a'],reserved:['Stock reserved','#5b3c88'],packing:['Packing','#8a5a00'],billed:['Billed','#0b5f82'],dispatched:['Dispatched','#0b4f6c'],in_transit:['Tracking updated','#0b4f6c'],delivered:['Delivered','#1d6b3a'],cancelled:['Cancelled','#6e5a5f'],issue:['Return / issue','#a3142d']};
+const FLOW=['new','pay_pending','reserved','packing','billed','dispatched','in_transit','delivered'];
+const FLOWL=['New','Payment','Reserved','Packing','Billed','Dispatched','Tracking','Delivered'];
+const lbl=s=>(ST[s]||[s])[0];
+const stPill=s=>`<span class="st" style="background:${(ST[s]||[0,'#555'])[1]}">${esc(lbl(s))}</span>`;
+const PERMS=[['orders','Create and manage orders'],['stock','Stock: receive, adjust, damaged'],['packing','Packing'],['billing','Billing / invoices'],['dispatch','Dispatch'],['tracking','Tracking and delivery'],['payments','Verify payments'],['products','Products and media'],['pricing','Change prices'],['vendors','Vendors and stock points'],['reports','Reports'],['setup','Business settings'],['users','Users and permissions']];
+const STAFF_DEFAULT=['orders','stock','packing','billing','dispatch','tracking'];
+const TPL={
+ confirm:'Namaste {name}, your order {no} with {shop} is confirmed.\n{items}\nAmount: {total}\nWe will update you on payment and dispatch.',
+ payreq:'Namaste {name}, payment for order {no} is due: {balance}.\nUPI ID: {upi}\nAfter paying, please send the UPI transaction reference (UTR). We confirm payment only after verifying it in our account.',
+ paid:'Namaste {name}, we have verified your payment of {paid} for order {no}. Thank you! We will pack it soon.',
+ dispatch:'Namaste {name}, order {no} has been dispatched via {courier}.\nTracking no: {awb}\n{trackurl}',
+ tracking:'Update on order {no}: {update}\nCourier: {courier}, tracking no: {awb}',
+ delivered:'Namaste {name}, order {no} shows as delivered. Please reply to confirm you received it in good condition. Thank you for shopping with {shop}!'
+};
+const TPLN={confirm:'Order confirmation',payreq:'Payment request',paid:'Payment received',dispatch:'Dispatched',tracking:'Tracking update',delivered:'Delivery confirmation'};
+
+/* ---------- state ---------- */
+const S={db:null,user:null,dl:null,assets:null,dbState:'wait',
+ me:{key:null,owner:false,edit:false,write:null},
+ realRole:'visitor',role:'reseller',perms:[],pending:false,preview:lsGet('preview',null),
+ mode:lsGet('mode','resell'),names:{},
+ d:{settings:null,products:[],stock:[],locations:[],vendors:[],supplies:[],orders:[],members:[],audit:[]},
+ ready:{},err:{},slow:false,cart:lsGet('cart',{mode:'resell',items:[]}),
+ f:{q:'',cat:'',av:'',ost:'open',oq:'',akind:'',rng:'30'},drawn:'',busy:false};
+const set=()=>S.d.settings||{};
+const shopName=()=>set().name||'Svara Reselling';
+const P=id=>S.d.products.find(p=>p.id===id);
+const isStaffRole=()=>S.role==='admin'||S.role==='staff';
+const can=p=>S.role==='admin'||(S.role==='staff'&&S.perms.includes(p));
+const canSave=()=>S.db&&S.me.write!==false&&(S.me.edit||S.me.write===true);
+
+/* ---------- stock math ---------- */
+const rowsFor=pid=>S.d.stock.filter(r=>r.pid===pid);
+const rowAv=r=>Math.max(0,int(r.onHand)-int(r.reserved));
+const avail=pid=>rowsFor(pid).reduce((a,r)=>a+rowAv(r),0);
+const lowAt=p=>int(p.low||3);
+const avState=p=>{const a=avail(p.id);return a<=0?'out':a<=lowAt(p)?'low':'in'};
+const avBadge=p=>{const s=avState(p),a=avail(p.id);return s==='out'?'<span class="badge out">Out of stock</span>':s==='low'?`<span class="badge low">Only ${a} left</span>`:`<span class="badge">${a} in stock</span>`};
+const locName=id=>(S.d.locations.find(l=>l.id===id)||{}).name||'Stock point';
+const venName=id=>(S.d.vendors.find(v=>v.id===id)||{}).name||(isStaffRole()?'Vendor':'—');
+const priceFor=(p,mode)=>mode==='wholesale'?num(p.whole):num(p.resell);
+const minQ=(p,mode)=>mode==='wholesale'?Math.max(1,int(p.moq||1)):1;
+
+/* ---------- totals ---------- */
+function tot(o){
+ const g=num(o.gstPct??set().gstPct);let base=0,sell=0,units=0;
+ for(const i of o.items||[]){base+=num(i.unit)*int(i.qty);sell+=(o.mode==='resell'?num(i.sell||i.unit):num(i.unit))*int(i.qty);units+=int(i.qty)}
+ const gst=Math.round(base*g)/100,del=num(o.delivery),due=base+gst+del;
+ const ent=o.pay?.entries||[];
+ const paid=ent.filter(e=>e.st==='verified').reduce((a,e)=>a+num(e.amt),0);
+ const pend=ent.filter(e=>e.st==='unverified').reduce((a,e)=>a+num(e.amt),0);
+ return {base,sell,units,gst,gpct:g,del,due,margin:o.mode==='resell'?sell-base:0,cust:o.mode==='resell'?sell+del:due,paid,pend,bal:Math.max(0,Math.round((due-paid)*100)/100)};
+}
+
+/* ---------- db helpers ---------- */
+async function put(path,data){if(!S.db)throw{message:'Not connected to the shop data.'};return S.db.doc(path).set(data)}
+async function upd(path,data){if(!S.db)throw{message:'Not connected to the shop data.'};return S.db.doc(path).update(data)}
+async function audit(kind,ref,msg,extra){try{await put('audit/'+Date.now().toString(36)+rid(4),{at:Date.now(),by:S.me.key,role:S.realRole,kind,ref:ref||'',msg,...(extra||{})})}catch(e){console.warn('audit',e)}}
+const errMsg=e=>e?.code==='invalid_argument'?'You do not have permission to change this, or the data was invalid.':e?.code==='quota_exceeded'?'Storage is full: '+(e.message||''):e?.message||'Something went wrong. Please try again.';
+const who=k=>{if(!k)return 'Someone';const m=S.d.members.find(x=>x.id===k);return (m&&m.name)||S.names[k]||(k===set().ownerKey?'Owner':'Team member')};
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(msg,bad){clearTimeout(toastT);let t=$('.toast');if(!t){t=document.createElement('div');document.body.append(t)}t.className='toast'+(bad?' bad':'');t.textContent=msg;t.setAttribute('role','status');toastT=setTimeout(()=>t.remove(),3800)}
+function closeSheet(){$('#ovl').innerHTML=''}
+/* sheet: title, body html, {submit, onSubmit(obj,form)->false keeps open} */
+function sheet(title,body,o={}){
+ $('#ovl').innerHTML=`<div class="ov" data-act="ovx"><form class="sh" novalidate><div class="hd"><h3 style="margin:0">${esc(title)}</h3><button type="button" class="btn sm" data-act="close" aria-label="Close">Close</button></div>${body}<p class="bad small" id="sherr" role="alert"></p>${o.onSubmit?`<button class="btn p full" type="submit">${esc(o.submit||'Save')}</button>`:''}</form></div>`;
+ const f=$('#ovl form');
+ f.addEventListener('submit',async ev=>{ev.preventDefault();const btn=f.querySelector('[type=submit]');const obj={};for(const el of f.elements){if(!el.name)continue;if(el.type==='checkbox'){if(el.dataset.multi!=null){(obj[el.name]=obj[el.name]||[]);if(el.checked)obj[el.name].push(el.value)}else obj[el.name]=el.checked}else if(el.type==='file')obj[el.name]=el.files;else if(el.type==='radio'){if(el.checked)obj[el.name]=el.value}else obj[el.name]=el.value.trim()}
+  $('#sherr').textContent='';btn.disabled=true;const tx=btn.textContent;btn.textContent='Saving…';
+  try{const r=await o.onSubmit(obj,f);if(r===false){btn.disabled=false;btn.textContent=tx;return}if(typeof r==='string'){$('#sherr').textContent=r;btn.disabled=false;btn.textContent=tx;return}closeSheet();draw(true)}catch(e){console.error(e);$('#sherr').textContent=errMsg(e);btn.disabled=false;btn.textContent=tx}});
+ o.after&&o.after(f);
+ setTimeout(()=>{const x=f.querySelector('input:not([type=hidden]),select,textarea');x&&x.focus({preventScroll:true})},50);
+}
+const opt=(v,t,sel)=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(t)}</option>`;
+const fld=(label,name,val,attrs='',hint='')=>`<label class="f">${esc(label)}${hint?` <span class="h">${esc(hint)}</span>`:''}<input name="${name}" value="${esc(val??'')}" ${attrs}></label>`;
+const ta=(label,name,val,hint='')=>`<label class="f">${esc(label)}${hint?` <span class="h">${esc(hint)}</span>`:''}<textarea name="${name}">${esc(val??'')}</textarea></label>`;
+const empty=(t,s,btn='')=>`<div class="empty"><b>${esc(t)}</b>${esc(s)}${btn?`<div style="margin-top:12px">${btn}</div>`:''}</div>`;
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied. Paste it into any app.')}catch{sheet('Copy this text',`<textarea readonly style="min-height:220px">${esc(t)}</textarea><p class="small mute">Copying was blocked here. Press and hold the text to select and copy it.</p>`)}}
+const mediaUrl=m=>m&&m.id?(String(m.id).startsWith('http')?m.id:'/_blob/'+encodeURIComponent(m.id)):'';
+
+/* ---------- brand crest ---------- */
+function crest(){
+ return `<img class="brand-mark" src="svara-icon.jpg" alt="Svara logo">`;
+ /* fallback crest retained for older cached builds */
+ const w0=(shopName().split(/\s+/)[0]||'SV');const m=esc((w0.length<=3?w0:shopName().split(/\s+/).slice(0,2).map(w=>w[0]).join('')).toUpperCase().slice(0,3));
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#4a0d1e"/><circle cx="32" cy="32" r="28" fill="none" stroke="#c9932b" stroke-width="1.6"/><circle cx="32" cy="32" r="24.5" fill="none" stroke="#c9932b" stroke-width=".7" stroke-dasharray="1.5 2.2"/>${Array.from({length:8},(_,i)=>`<circle cx="${32+28*Math.cos(i*Math.PI/4)}" cy="${32+28*Math.sin(i*Math.PI/4)}" r="1.8" fill="#f3d9a0"/>`).join('')}<text x="32" y="38.5" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="${m.length>2?15:19}" fill="#f3d9a0" letter-spacing="1">${m}</text><path d="M24 44h16" stroke="#c9932b" stroke-width="1"/></svg>`;
+}
+function inWords(n){
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],t=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=x=>x<20?a[x]:t[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+ const r=Math.floor(n),p=Math.round((n-r)*100);let s='',x=r;
+ const parts=[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand']];for(const[v,w]of parts){if(x>=v){s+=three(Math.floor(x/v))+' '+w+' ';x%=v}}s+=three(x);
+ return 'Rupees '+(s.trim()||'Zero')+(p?' and '+two(p)+' Paise':'')+' Only';
+}
+/* ---------- saree illustration (sample only) ---------- */
+let artN=0;
+function art(p,view){
+ const n='a'+(++artN),[c1,c2,c3]=p.colors||['#7a1530','#d4a23a','#4a0d1e'];
+ const defs=`<defs><pattern id="${n}t" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="20" height="14" fill="${c2}"/><path d="M0 14 10 3 20 14Z" fill="${c3}"/><circle cx="10" cy="11" r="1.5" fill="${c2}"/></pattern><pattern id="${n}b" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="${c1}"/><circle cx="13" cy="13" r="2.6" fill="${c2}"/><circle cx="0" cy="0" r="1.5" fill="${c2}" opacity=".7"/><circle cx="26" cy="26" r="1.5" fill="${c2}" opacity=".7"/></pattern><pattern id="${n}p" width="46" height="56" patternUnits="userSpaceOnUse"><rect width="46" height="56" fill="${c3}"/><path d="M23 8c9 0 12 13 5 20-4 5-12 4-12-3 0-6 7-6 7-17z" fill="${c2}"/><circle cx="21" cy="24" r="2" fill="${c3}"/><path d="M0 46h46" stroke="${c2}" stroke-width="2" stroke-dasharray="3 4"/></pattern><linearGradient id="${n}s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>`;
+ let g='';
+ if(view==='flat')g=`<rect width="300" height="375" fill="#efe6dc"/><rect x="34" y="62" width="232" height="262" rx="6" fill="#0002" transform="translate(5 7)"/><rect x="34" y="62" width="232" height="262" rx="6" fill="url(#${n}b)"/><rect x="34" y="62" width="232" height="34" fill="url(#${n}t)"/><rect x="34" y="290" width="232" height="34" fill="url(#${n}t)"/><rect x="178" y="96" width="88" height="194" fill="url(#${n}p)"/><path d="M178 96v194" stroke="${c2}" stroke-width="3"/><rect x="34" y="62" width="232" height="262" rx="6" fill="url(#${n}s)"/>`;
+ else if(view==='pallu')g=`<rect width="300" height="375" fill="url(#${n}p)"/><rect x="0" y="0" width="30" height="375" fill="url(#${n}t)"/><rect x="270" y="0" width="30" height="375" fill="url(#${n}t)"/>${Array.from({length:22},(_,i)=>`<path d="M${36+i*10.5} 352v20" stroke="${c2}" stroke-width="3" stroke-linecap="round"/>`).join('')}<rect width="300" height="375" fill="url(#${n}s)"/>`;
+ else if(view==='border')g=`<rect width="300" height="375" fill="url(#${n}b)"/><rect y="150" width="300" height="96" fill="${c3}"/><rect y="158" width="300" height="42" fill="url(#${n}t)"/><path d="M0 214h300M0 232h300" stroke="${c2}" stroke-width="3" stroke-dasharray="8 5"/><rect width="300" height="375" fill="url(#${n}s)"/>`;
+ else if(view==='body')g=`<rect width="300" height="375" fill="url(#${n}b)"/><path d="M0 120c80 20 140-20 300 10M0 250c90 22 160-18 300 8" stroke="#0002" stroke-width="18" fill="none"/><rect width="300" height="375" fill="url(#${n}s)"/>`;
+ else g=`<rect width="300" height="375" fill="#efe6dc"/><rect x="58" y="96" width="184" height="190" rx="6" fill="#0002" transform="translate(5 7)"/><rect x="58" y="96" width="184" height="190" rx="6" fill="${c3}"/><rect x="58" y="252" width="184" height="34" fill="url(#${n}t)"/><rect x="58" y="96" width="184" height="190" rx="6" fill="url(#${n}s)"/>`;
+ return `<svg viewBox="0 0 300 375" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample illustration of ${esc(p.name||'saree')}, ${view} view">${defs}${g}<rect x="8" y="345" width="98" height="20" rx="5" fill="#0009"/><text x="15" y="359" font-size="11" fill="#fff" font-family="Hind,sans-serif">Sample image</text></svg>`;
+}
+const mediaHtml=(p,view)=>{const m=p.media&&p.media[view];return m&&m.id?`<img src="${mediaUrl(m)}" alt="${esc(p.name)} – ${view}" loading="lazy">`:art(p,view)};
+const cover=p=>mediaHtml(p,'flat');
+
+/* ---------- chrome ---------- */
+const IC={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',cat:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',stk:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',cart:'<path d="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/>',trk:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+function chrome(){
+ const s=set(),r=route();
+ document.body.classList.toggle('wh',S.mode==='wholesale');
+ $('#bname').textContent=shopName();
+ $('#bsub').textContent=S.mode==='wholesale'?'Wholesale':'Reselling';
+ const lg=$('#logo');if(s.logoId){if(!lg.querySelector('img'))lg.innerHTML=`<img alt="Svara logo" src="${mediaUrl({id:s.logoId})}">`}else if(lg.dataset.n!==shopName()){lg.innerHTML=crest();lg.dataset.n=shopName()}
+ $('#foot').innerHTML=`<b>${esc(shopName())}</b>${[s.address,s.phone&&('Phone '+showPhone(s.phone)),s.gstin&&('GSTIN '+s.gstin)].filter(Boolean).map(esc).join(' · ')||'Sarees for resellers and wholesale buyers'}<br>All prices in Indian rupees (₹)`;
+ const rl={admin:'Owner / admin',staff:'Staff',reseller:'Reseller',wholesale:'Wholesale buyer'}[S.role]||'Guest';
+ $('#rolePill').textContent=(S.preview&&S.realRole==='admin'?'Preview: ':'')+rl;
+ const cartN=S.cart.items.reduce((a,i)=>a+int(i.qty),0);
+ const openN=S.d.orders.filter(o=>['new','pay_pending','paid','reserved','packing','billed'].includes(o.status)).length;
+ const items=isStaffRole()?[['home','Home','home'],['catalogue','Catalogue','cat'],['orders','Orders','ord',openN],...(can('stock')?[['stock','Stock','stk']]:[]),['more','More','more']]
+  :[['home','Home','home'],['catalogue','Catalogue','cat'],['checkout','Order','cart',cartN],...(isStaffRole()?[['orders','Orders','trk']]:[]),['info','Shop info','more'],...(window.svaraSupabaseUser&&!S.authenticated?[['login','Sign in','more']]:[])];
+ const base=r.split('-')[0];const map={p:'catalogue',o:'orders',edit:'catalogue'};
+ $('#nav').innerHTML=items.map(([h,t,i,c])=>`<a href="#${h}" class="${(map[base]||base)===h?'on':''}">${ico(i)}<span>${t}</span>${c?`<span class="ct">${c}</span>`:''}</a>`).join('');
+}
+
+/* ---------- home ---------- */
+function vHome(){
+ const s=set(),pr=S.d.products,staff=isStaffRole();
+ const lock=S.realRole==='reseller'||S.realRole==='wholesale'?S.realRole:null;
+ const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+ const dt=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+ let h=`<section class="hero2"><div class="pat"></div><div class="in"><div class="cr">${s.logoId?`<img alt="" src="${mediaUrl({id:s.logoId})}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #c9932b">`:crest()}</div><div><div class="eb">${greet} · ${esc(dt)}</div><h1>${esc(shopName())}</h1><p>${staff?'Operations dashboard · orders, stock and dispatch.':'Partner catalogue · choose, share and sell with confidence.'}</p></div></div><div class="zb"></div></section>`;
+ h+=`<div class="entries">${lock!=='wholesale'?`<a class="entry r" href="#catalogue" data-act="mode" data-m="resell"><svg class="wm" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c14 0 19 20 8 31-6 8-19 6-19-5 0-9 11-9 11-26z" fill="#fff"/></svg><div><span class="ic">${ico('cart')}</span><b>Reselling</b><span>Single pieces at reseller prices. Share and earn your margin.</span></div><span class="go">Browse →</span><i class="bd"></i></a>`:''}${lock!=='reseller'?`<a class="entry w" href="#catalogue" data-act="mode" data-m="wholesale"><svg class="wm" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c14 0 19 20 8 31-6 8-19 6-19-5 0-9 11-9 11-26z" fill="#fff"/></svg><div><span class="ic">${ico('stk')}</span><b>Wholesale</b><span>Bulk orders at wholesale rates with minimum quantities.</span></div><span class="go">Browse →</span><i class="bd"></i></a>`:''}</div>`;
+ if(S.dbState==='none')h+=`<p class="note bad" style="margin-top:14px">The catalogue is temporarily unavailable. Please refresh and try again.</p>`;
+ if(S.pending)h+=`<p class="note" style="margin-top:14px">${S.d.members.find(m=>m.id===S.me.key)?'Your team access request is waiting for the owner to approve it.':'You can edit this app. Tell the owner who you are so they can give you a role.'} ${S.d.members.find(m=>m.id===S.me.key)?'':'<button class="btn sm" data-act="join">Request a role</button>'}</p>`;
+ if(!staff&&!canSave())h+=`<p class="note" style="margin-top:14px">Partner access: share sarees with your customers and send confirmed orders to ${esc(shopName())} on WhatsApp.</p>`;
+ if(staff){
+  const o=S.d.orders,toVerify=o.filter(x=>(x.pay?.entries||[]).some(e=>e.st==='unverified')&&x.status!=='cancelled').length;
+  const low=pr.filter(p=>p.active!==false&&avState(p)!=='in').length;
+  const k=[['New orders',o.filter(x=>x.status==='new').length,'new',0,'ord'],['Payments to verify',toVerify,'verify',toVerify>0,'cart'],['Ready to pack',o.filter(x=>x.status==='reserved').length,'reserved',0,'stk'],['Ready to dispatch',o.filter(x=>['packing','billed'].includes(x.status)).length,'todispatch',0,'trk'],['In transit',o.filter(x=>['dispatched','in_transit'].includes(x.status)).length,'transit',0,'trk'],['Low or out of stock',low,'low',low>0,'stk']];
+  h+=`<div class="sec"><h2>Operations today</h2><span>${esc(new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'}))}</span></div>`;
+  h+=S.ready.orders||S.realRole!=='admin'&&S.realRole!=='staff'?`<div class="kpis">${k.map(([t,n,f,a,ic])=>`<a class="kpi ${a?'alert':''}" href="#${f==='low'?'stock':'orders'}" data-act="ofilter" data-f="${f}"><span class="kh">${ico(ic)}</span><b>${n}</b><span>${t}</span></a>`).join('')}</div>`:`<div class="kpis">${'<div class="sk" style="height:86px"></div>'.repeat(4)}</div>`;
+  if(S.realRole==='admin'){
+   const miss=[!s.whatsapp&&'shop WhatsApp number',!s.upi&&'UPI ID',!s.returns&&'return policy',!s.address&&'address'].filter(Boolean);
+   if(miss.length)h+=`<p class="note" style="margin-top:14px">Finish setup: add your ${miss.join(', ')}. <a href="#setup">Open setup</a></p>`;
+   const pend=S.d.members.filter(m=>m.status==='pending').length;
+   if(pend)h+=`<p class="note" style="margin-top:10px">${pend} team access request${pend>1?'s':''} waiting. <a href="#setup">Review in setup</a></p>`;
+  }
+ }else{
+  const mine=S.d.orders.filter(o=>o.createdBy===S.me.key&&o.status!=='cancelled'),active=mine.filter(o=>!['delivered','cancelled'].includes(o.status)).length,turnover=mine.reduce((a,o)=>a+num(o.total||o.base),0),earned=mine.reduce((a,o)=>a+num(o.margin),0);
+  h+=`<div class="sec" style="margin-top:18px"><h2>Partner overview</h2><span>Private to you</span></div><div class="kpis"><a class="kpi" href="#orders"><b>${mine.length}</b><span>Total orders</span></a><a class="kpi" href="#orders"><b>${active}</b><span>Active orders</span></a><div class="kpi"><b>${inr(turnover)}</b><span>Order value</span></div><div class="kpi"><b>${inr(earned)}</b><span>Estimated margin</span></div></div><div class="grid g2" style="margin-top:18px"><div class="card"><h3>How it works</h3><ol class="small" style="margin:0;padding-left:20px"><li>Open a saree and check stock and your price.</li><li>Share photos and your price with customers on WhatsApp.</li><li>Add it to your order and confirm delivery details.</li><li>Pay by UPI and send the transaction reference.</li></ol></div>${S.mode==='resell'?`<div class="card"><h3>My margin settings</h3><p class="small mute">Use this default margin when preparing customer prices.</p><label class="f">Default margin (%)<input id="mpct" type="number" inputmode="numeric" min="0" max="200" value="${num(lsGet('marginPct',15))}"></label></div>`:''}</div>`;
+ }
+ if(pr.some(p=>p.sample))h+=`<p class="tiny mute" style="margin-top:16px"><span class="sample">Sample data</span> The sarees, vendors, stock and orders now in the app are examples to try the app with. ${S.realRole==='admin'?'Remove them in setup when you add your own.':''}</p>`;
+ return h;
+}
+
+/* ---------- catalogue ---------- */
+function visibleProducts(){
+ const st=isStaffRole();
+ return S.d.products.filter(p=>st||(p.active!==false&&(S.mode==='wholesale'?p.forWholesale!==false:p.forResell!==false)));
+}
+function catList(){
+ if(!S.ready.products&&!S.d.products.length)return S.slow||S.err.products?`<p class="note bad">The catalogue can't be reached right now. Check your connection; it will load by itself when it can.</p>`:`<div class="pgrid">${'<div class="sk" style="aspect-ratio:4/6"></div>'.repeat(6)}</div>`;
+ const q=S.f.q.toLowerCase();
+ let L=visibleProducts().filter(p=>(!S.f.cat||p.cat===S.f.cat)&&(!S.f.av||avState(p)===S.f.av||(S.f.av==='in'&&avState(p)==='low'))&&(!q||[p.name,p.code,p.fabric,p.design,p.colour,p.cat].join(' ').toLowerCase().includes(q)));
+ L.sort((a,b)=>(avState(a)==='out')-(avState(b)==='out')||String(a.code).localeCompare(b.code));
+ if(!S.d.products.length)return empty('No sarees yet',isStaffRole()?'Add your first saree with its photos and prices.':'The shop is still adding its catalogue. Please check back soon.',can('products')?'<a class="btn p" href="#edit-new">Add a saree</a>':'');
+ if(!L.length)return empty('No matching sarees','Try another word or clear the filters.','<button class="btn" data-act="clearf">Clear filters</button>');
+ return `<p class="small mute" style="margin:0 0 8px">${L.length} saree${L.length>1?'s':''}</p><div class="pgrid">${L.map(p=>`<a class="pc" href="#p-${esc(p.id)}"><div class="im">${cover(p)}${avBadge(p)}${p.sample?'<span class="smp">Sample</span>':''}</div><div class="b"><span class="tiny mute">${esc(p.code)} · ${esc(p.fabric)}</span><span class="nm">${esc(p.name)}</span>${p.active===false?'<span class="tiny bad">Hidden from buyers</span>':''}<span class="pr">${inr(priceFor(p,S.mode))}</span><span class="tiny mute">${S.mode==='wholesale'?`Min ${minQ(p,'wholesale')} pcs · per piece`:'Reseller price'}</span></div></a>`).join('')}</div>`;
+}
+function modeSwitch(){
+ const lock=S.realRole==='reseller'||S.realRole==='wholesale';
+ if(lock)return '';
+ return `<div class="chips" role="tablist" aria-label="Sales mode"><button class="chip ${S.mode==='resell'?'on':''}" data-act="mode" data-m="resell">Reselling</button><button class="chip ${S.mode==='wholesale'?'on':''}" data-act="mode" data-m="wholesale">Wholesale</button></div>`;
+}
+function vCatalogue(){
+ const cats=[...new Set(S.d.products.map(p=>p.cat).filter(Boolean))].sort();
+ return `<div class="row sp"><h1 style="margin:0">${S.mode==='wholesale'?'Wholesale catalogue':'Reseller catalogue'}</h1>${can('products')?'<a class="btn p sm" href="#edit-new">+ Add saree</a>':''}</div>${modeSwitch()}
+ <label class="f" for="q" style="margin-top:4px">Search</label><input id="q" type="search" placeholder="Name, code, fabric, colour…" value="${esc(S.f.q)}" data-filter="q" autocomplete="off">
+ <div class="chips" style="margin-top:8px"><button class="chip ${!S.f.cat?'on':''}" data-act="f" data-k="cat" data-v="">All types</button>${cats.map(c=>`<button class="chip ${S.f.cat===c?'on':''}" data-act="f" data-k="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+ <div class="chips"><button class="chip ${!S.f.av?'on':''}" data-act="f" data-k="av" data-v="">Any stock</button><button class="chip ${S.f.av==='in'?'on':''}" data-act="f" data-k="av" data-v="in">Available</button><button class="chip ${S.f.av==='low'?'on':''}" data-act="f" data-k="av" data-v="low">Low stock</button><button class="chip ${S.f.av==='out'?'on':''}" data-act="f" data-k="av" data-v="out">Out of stock</button></div>
+ <div id="live" style="margin-top:8px">${catList()}</div>`;
+}
+
+/* ---------- product ---------- */
+function shareText(p,price){
+ const s=set(),w=S.mode==='wholesale';
+ return [`*${p.name}*`,`Code: ${p.code}`,p.fabric&&`Fabric: ${p.fabric}`,p.design&&`Design: ${p.design}`,p.colour&&`Colour: ${p.colour}`,p.len&&`Length: ${p.len}`,w?`Wholesale rate: ${inr(price)} per piece (min ${minQ(p,'wholesale')} pcs)`:`Price: ${inr(price)}${s.delivery?.note?'':' + delivery'}`,p.desc,avState(p)==='out'?'Currently out of stock.':'Available now. Reply to order.'].filter(Boolean).join('\n');
+}
+function vProduct(id){
+ const p=P(id);
+ if(!p)return S.ready.products?empty('Saree not found','It may have been removed from the catalogue.','<a class="btn" href="#catalogue">Back to catalogue</a>'):(S.full=false,'<div class="sk" style="height:420px"></div>');
+ const w=S.mode==='wholesale',price=priceFor(p,S.mode),a=avail(p.id),mq=minQ(p,S.mode),staff=isStaffRole();
+ const views=VIEWS.map(([k,t])=>[k,t]);const hasVid=p.media?.video?.id;
+ const myPct=num(lsGet('marginPct',15));const sug=num(p.suggest)||Math.ceil(price*(1+myPct/100)/10)*10;
+ const sup=S.d.supplies.filter(x=>x.pid===p.id);
+ let h=`<p style="margin:0 0 8px"><a href="#catalogue">← Catalogue</a></p><div class="pd"><div class="gal"><div class="strip" id="strip">${views.map(([k,t])=>`<div class="media" data-v="${k}">${mediaHtml(p,k)}<span class="vl">${t}</span></div>`).join('')}${hasVid?`<div class="media"><video controls playsinline preload="metadata" src="${mediaUrl(p.media.video)}"></video><span class="vl">Video</span></div>`:''}</div>
+ <div class="thumbs">${views.map(([k,t],i)=>`<button type="button" data-act="thumb" data-i="${i}" aria-label="${t}" class="${i?'':'on'}">${mediaHtml(p,k)}</button>`).join('')}${hasVid?`<button type="button" data-act="thumb" data-i="5" aria-label="Video" style="display:grid;place-items:center;font-size:13px">▶ Video</button>`:''}</div>
+ ${VIEWS.some(([k])=>!p.media?.[k]?.id)?`<p class="tiny mute">Views marked "Sample image" have no real photo yet${can('products')?'. Add photos in Edit.':'.'}</p>`:''}</div>
+ <div><div class="row sp"><span class="mute small">${esc(p.code)} · ${esc(p.cat||'')}</span>${p.sample?'<span class="sample">Sample product</span>':''}</div><h1 style="margin:2px 0 8px">${esc(p.name)}</h1>
+ <div class="price">${inr(price)}</div><p class="small mute" style="margin:2px 0 10px">${w?`Wholesale rate per piece · minimum order ${mq} pieces`:'Reseller price per piece (your cost). Add your margin when you share.'}</p>
+ <p style="margin:0 0 10px"><b class="${a<=0?'bad':a<=lowAt(p)?'warn':'ok'}">${a<=0?'Out of stock':a<=lowAt(p)?`Low stock: ${a} available`:`In stock: ${a} available`}</b></p>
+ ${staff?`<div class="card small" style="margin-bottom:10px"><div class="row sp"><span>Reseller price</span><b>${inr(p.resell)}</b></div><div class="row sp"><span>Wholesale rate (min ${int(p.moq||1)})</span><b>${inr(p.whole)}</b></div>${sup.length&&S.realRole==='admin'?sup.map(x=>`<div class="row sp mute"><span>Cost from ${esc(venName(x.vid))}</span><span>${inr(x.cost)}</span></div>`).join(''):''}<div class="row" style="margin-top:8px">${can('products')||can('pricing')?`<a class="btn sm" href="#edit-${esc(p.id)}">Edit saree</a>`:''}${can('stock')?`<button class="btn sm" data-act="receive" data-pid="${esc(p.id)}">Receive stock</button>`:''}</div></div>`:''}
+ <table class="spec"><tbody>${[['Product code',p.code],['Type',p.cat],['Fabric',p.fabric],['Design',p.design],['Colour',p.colour],['Length',p.len],['Blouse',p.blouse]].filter(x=>x[1]).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+ ${p.desc?`<p class="small">${esc(p.desc)}</p>`:''}
+ ${a>0&&(!staff||can('orders'))?`<div class="row" style="margin-top:12px"><div class="qty"><button type="button" data-act="qd" data-d="-1" aria-label="Less">−</button><input id="pq" type="number" inputmode="numeric" min="${mq}" max="${a}" value="${mq}" aria-label="Quantity"><button type="button" data-act="qd" data-d="1" aria-label="More">+</button></div><button class="btn p" style="flex:1" data-act="add" data-pid="${esc(p.id)}">Add to ${w?'bulk ':''}order</button></div>${w&&a<mq?`<p class="small bad">Only ${a} available, below the minimum order of ${mq}.</p>`:''}`:a<=0?'<p class="note">This saree is out of stock, so it can\'t be ordered now.</p>':''}
+ <div class="card" style="margin-top:16px"><h3>Share with customers</h3>
+ ${w?'':`<div class="f2"><label class="f">Your selling price (₹)<input id="sellp" type="number" inputmode="numeric" min="0" value="${sug}" data-share="1"></label><div><span class="f" style="display:block">Your margin</span><b id="mrg" style="font-size:22px;display:block;margin-top:8px"></b></div></div>`}
+ <label class="f">Message <span class="h">edit before sharing</span><textarea id="shtxt" style="min-height:180px" data-share="1">${esc(shareText(p,w?price:sug))}</textarea></label>
+ <div class="row" style="margin-top:10px"><a class="btn wa" id="wabtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn" data-act="copysh">Copy text</button></div>
+ <p class="tiny mute">WhatsApp opens with this text ready; pick the chat and tap Send yourself. Photos can't be attached by a link: ${S.dl?'download them below, then attach them in WhatsApp.':'save them from the gallery, then attach them in WhatsApp.'}</p>
+ ${S.dl?`<div class="row">${VIEWS.filter(([k])=>p.media?.[k]?.id).map(([k,t])=>`<button class="btn sm" data-act="dlimg" data-pid="${esc(p.id)}" data-v="${k}">⬇ ${t}</button>`).join('')}${hasVid?`<button class="btn sm" data-act="dlimg" data-pid="${esc(p.id)}" data-v="video">⬇ Video</button>`:''}${VIEWS.some(([k])=>p.media?.[k]?.id)?'':'<span class="tiny mute">No real photos uploaded yet.</span>'}</div>`:''}
+ </div></div></div>`;
+ return h;
+}
+function syncShare(){
+ const p=P(route().slice(2));if(!p)return;const sp=$('#sellp'),t=$('#shtxt'),b=$('#wabtn');if(!t||!b)return;
+ if(sp){const m=num(sp.value)-num(p.resell);$('#mrg').textContent=inr(m);$('#mrg').className=m<0?'bad':'ok'}
+ b.href=wa('',t.value);
+}
+
+/* ---------- checkout ---------- */
+function cartItems(){return S.cart.items.map(i=>({...i,p:P(i.pid)})).filter(i=>i.p)}
+function vCheckout(){
+ const w=S.mode==='wholesale',staff=isStaffRole(),s=set(),me=lsGet('me',{});
+ if(S.cart.items.length&&S.cart.mode!==S.mode)return `<h1>Your order</h1><p class="note">Your current order has ${S.cart.mode==='wholesale'?'wholesale':'reselling'} items. Reselling and wholesale orders are kept separate.</p><div class="row" style="margin-top:12px"><button class="btn p" data-act="mode" data-m="${S.cart.mode}">Go back to ${S.cart.mode==='wholesale'?'wholesale':'reselling'}</button><button class="btn d" data-act="clearcart">Clear that order</button></div>`;
+ if(!S.ready.products&&!S.d.products.length){S.full=false;return '<div class="sk" style="height:300px"></div>'}
+ const it=cartItems();
+ if(!it.length)return `<h1>${w?'Bulk order':'New order'}</h1>`+empty('Your order is empty','Open a saree in the catalogue and tap Add to order.','<a class="btn p" href="#catalogue">Browse catalogue</a>');
+ const dl=w?num(s.delivery?.wholeFlat):(num(s.delivery?.resellFreeAbove)>0&&it.reduce((a,i)=>a+num(i.sell||priceFor(i.p,'resell'))*int(i.qty),0)>=num(s.delivery?.resellFreeAbove)?0:num(s.delivery?.resellFlat));
+ const pm=w?[...PAYM.filter(x=>x!=='Cash'),'Credit terms (needs owner approval)']:PAYM;
+ const st=me.state||'Tamil Nadu';
+ return `<h1>${w?'Bulk order':'New order'}</h1>${modeSwitch()}<form id="co" class="two" novalidate><div>
+ <div class="card"><h3>Items</h3>${it.map((i,n)=>{const a=avail(i.pid),mq=minQ(i.p,S.mode);return `<div class="row" style="align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:64px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;flex:none">${cover(i.p)}</div><div style="flex:1"><b>${esc(i.p.name)}</b><div class="tiny mute">${esc(i.p.code)} · ${inr(priceFor(i.p,S.mode))} each · ${a} available${w?` · min ${mq}`:''}</div><div class="f2"><label class="f">Quantity<input type="number" inputmode="numeric" name="q_${n}" min="${mq}" max="${a}" value="${int(i.qty)}" data-ci="${n}" data-ck="qty"></label>${w?'':`<label class="f">Your selling price (₹ each)<input type="number" inputmode="numeric" name="s_${n}" min="0" value="${esc(i.sell||'')}" placeholder="${priceFor(i.p,'resell')}" data-ci="${n}" data-ck="sell"></label>`}</div></div><button type="button" class="btn sm d" data-act="rmcart" data-i="${n}" aria-label="Remove ${esc(i.p.name)}">Remove</button></div>`}).join('')}</div>
+ <div class="card" style="margin-top:12px"><h3>${w?'Buyer':'Ordered by (reseller)'}</h3><div class="f2">${fld('Your name','by_name',me.name,'required autocomplete="name"')}${fld('Your phone','by_phone',me.phone,'required inputmode="tel" autocomplete="tel"','10-digit mobile')}${w?fld('Business / shop name','by_biz',me.biz)+fld('GSTIN','by_gst',me.gst,'maxlength="15" style="text-transform:uppercase"','optional'):''}</div></div>
+ <div class="card" style="margin-top:12px"><h3>${w?'Delivery address':'Customer and delivery'}</h3><div class="f2">${fld(w?'Receiver name':'Customer name','c_name','','required')}${fld(w?'Receiver phone':'Customer phone','c_phone','','required inputmode="tel"','10-digit mobile')}${fld('Alternate phone','c_alt','','inputmode="tel"','optional')}</div>
+ ${fld('House / flat no., building, street','c_l1','','required autocomplete="address-line1"')}${fld('Area, locality','c_l2','','autocomplete="address-line2"')}${fld('Landmark','c_lm','','','optional')}
+ <div class="f2">${fld('Town / city','c_city','','required')}${fld('District','c_dist','')}<label class="f">State<select name="c_state">${STATES.map(x=>opt(x,x,st)).join('')}</select></label>${fld('PIN code','c_pin','','required inputmode="numeric" maxlength="6"')}</div></div>
+ <div class="card" style="margin-top:12px"><h3>Payment and delivery</h3><div class="f2"><label class="f">Delivery charge (₹)<input type="number" inputmode="numeric" name="delivery" min="0" value="${dl}" ${staff?'':'readonly'} data-ck="delivery"></label><label class="f">Payment method<select name="paym">${pm.map(x=>opt(x,x,'UPI')).join('')}</select></label></div>${s.delivery?.note?`<p class="tiny mute">${esc(s.delivery.note)}</p>`:''}${ta('Notes','notes','','optional: blouse stitching, delivery time, etc.')}</div>
+ </div><aside><div class="card" style="position:sticky;top:90px"><h3>Check before you confirm</h3><div id="sumbox"></div>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" name="ok" required> I have checked the items, prices and totals.</label>
+ <p class="bad small" id="coerr" role="alert"></p>
+ ${canSave()?`<button class="btn p full" type="submit">Place order</button>`:''}
+ ${!staff?(s.whatsapp?`<button class="btn ${canSave()?'':'wa'} full" type="button" data-act="sendwa" style="margin-top:8px">${canSave()?'Or send':'Send'} order to shop on WhatsApp</button><p class="tiny mute">WhatsApp opens with your order ready. You tap Send. The shop confirms it and sends payment details.</p>`:'<p class="tiny mute">The shop has not added its WhatsApp number yet.</p>'):''}
+ <p class="tiny mute">Stock is reserved only after payment is verified${w?' or credit terms are approved':''}. Payment is never marked as received from a screenshot alone.</p></div></aside></form>`;
+}
+function readCo(){
+ const f=$('#co');if(!f)return null;const g=n=>(f.elements[n]?.value||'').trim();
+ const w=S.mode==='wholesale';
+ const items=cartItems().map((i,n)=>({pid:i.pid,code:i.p.code,name:i.p.name,qty:int(g('q_'+n)||i.qty),unit:priceFor(i.p,S.mode),sell:w?0:num(g('s_'+n))||priceFor(i.p,'resell')}));
+ return {mode:S.mode,items,delivery:num(g('delivery')),paym:g('paym'),notes:g('notes'),
+  by:{name:g('by_name'),phone:normPhone(g('by_phone')),biz:g('by_biz'),gst:g('by_gst').toUpperCase()},
+  cust:{name:g('c_name'),phone:normPhone(g('c_phone')),alt:normPhone(g('c_alt')),l1:g('c_l1'),l2:g('c_l2'),lm:g('c_lm'),city:g('c_city'),dist:g('c_dist'),state:g('c_state'),pin:g('c_pin')},ok:f.elements.ok.checked};
+}
+function sumHtml(o){
+ const t=tot(o),w=o.mode==='wholesale';
+ return `<table class="sum"><tbody>${o.items.map(i=>`<tr><td>${esc(i.name)} × ${i.qty}</td><td class="num">${inr(num(i.unit)*i.qty)}</td></tr>`).join('')}
+ <tr><td>Shop price total (${t.units} pcs)</td><td class="num">${inr(t.base)}</td></tr>${t.gst?`<tr><td>GST ${t.gpct}%</td><td class="num">${inr(t.gst)}</td></tr>`:''}<tr><td>Delivery</td><td class="num">${inr(t.del)}</td></tr>
+ <tr class="t"><td>Payable to ${esc(shopName())}</td><td class="num">${inr(t.due)}</td></tr>
+ ${w?'':`<tr><td colspan="2" style="padding-top:12px"></td></tr><tr><td>Your selling total</td><td class="num">${inr(t.sell)}</td></tr><tr><td>Customer pays you (with delivery)</td><td class="num">${inr(t.cust)}</td></tr><tr class="t"><td>Your margin</td><td class="num ${t.margin<0?'bad':'ok'}">${inr(t.margin)}</td></tr>`}</tbody></table>`;
+}
+function syncCo(){const o=readCo();if(!o)return;$('#sumbox').innerHTML=sumHtml(o)}
+function validateCo(o,forWa){
+ const w=o.mode==='wholesale';
+ if(!o.items.length)return 'Your order is empty.';
+ for(const i of o.items){const p=P(i.pid),a=avail(i.pid),mq=minQ(p,o.mode);if(i.qty<1)return `Enter a quantity for ${i.name}.`;if(i.qty<mq)return `${i.name}: wholesale minimum is ${mq} pieces.`;if(i.qty>a)return `${i.name}: only ${a} available. Reduce the quantity.`;if(!w&&i.sell<i.unit)return `${i.name}: your selling price is below the reseller price. Check your margin.`}
+ if(!o.by.name)return 'Enter your name.';if(!phoneOk(o.by.phone))return 'Enter your 10-digit mobile number.';
+ if(w&&o.by.gst&&!/^[0-9]{2}[A-Z0-9]{13}$/.test(o.by.gst))return 'GSTIN should be 15 characters, starting with the 2-digit state code.';
+ const c=o.cust;if(!c.name)return 'Enter the receiver\'s name.';if(!phoneOk(c.phone))return 'Enter the receiver\'s 10-digit mobile number.';if(c.alt&&!phoneOk(c.alt))return 'The alternate phone should be a 10-digit mobile number.';
+ if(!c.l1||!c.city)return 'Enter the full delivery address.';if(!pinOk(c.pin))return 'Enter a 6-digit PIN code.';
+ if(!o.ok)return 'Tick the box to confirm you checked the totals.';
+ return '';
+}
+const enc=o=>{const j=JSON.stringify({v:1,m:o.mode,by:o.by,c:o.cust,it:o.items.map(i=>[i.pid,i.qty,i.sell||0]),d:o.delivery,pm:o.paym,n:o.notes});return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function waOrderText(o){
+ const t=tot(o),c=o.cust,w=o.mode==='wholesale';
+ return [`*New ${w?'wholesale':'reseller'} order for ${shopName()}*`,`From: ${o.by.name}${o.by.biz?' ('+o.by.biz+')':''}, ${showPhone(o.by.phone)}${o.by.gst?', GSTIN '+o.by.gst:''}`,'',...o.items.map(i=>`• ${i.name} (${i.code}) × ${i.qty} @ ${inr(i.unit)}`),'',`Shop total: ${inr(t.base)}${t.gst?` + GST ${inr(t.gst)}`:''} + delivery ${inr(t.del)} = *${inr(t.due)}*`,`Payment: ${o.paym}`,'',`Deliver to: ${c.name}, ${showPhone(c.phone)}`,[c.l1,c.l2,c.lm&&('Near '+c.lm),c.city,c.dist,c.state,c.pin].filter(Boolean).join(', '),o.notes?`Notes: ${o.notes}`:'','',`(Order code for the shop app, please keep: SVORDER:${enc(o)})`].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+}
+
+/* ---------- track & info ---------- */
+function vTrack(){
+ if(!isStaffRole())return empty('Not available','Order tracking is available only to the owner and team.','<a class="btn" href="#home">Back to home</a>');
+ return `<h1>Track an order</h1><form id="trk" class="card" novalidate><label class="f">Order number<input name="no" placeholder="e.g. SV261210-AB3D" style="text-transform:uppercase" value="${esc(S.f.trk||'')}" autocomplete="off"></label><button class="btn p" style="margin-top:10px">Check status</button></form><div id="trkout" style="margin-top:12px"></div>`;
+}
+function trackHtml(t){
+ if(!t)return '<p class="note">No order found with that number. Check it against the message from the shop.</p>';
+ const i=FLOW.indexOf(t.status==='paid'?'pay_pending':t.status);
+ return `<div class="card"><div class="row sp"><b>${esc(t.no)}</b>${stPill(t.status)}</div>${['cancelled','issue'].includes(t.status)?'':`<div class="tl">${FLOWL.map((l,k)=>`<div class="${k<=i?'d':''}">${l}</div>`).join('')}</div>`}
+ <table class="spec"><tbody><tr><td>Last update</td><td>${fmtDT(t.at)}</td></tr>${t.courier?`<tr><td>Courier</td><td>${esc(t.courier)}</td></tr><tr><td>Tracking no.</td><td>${esc(t.awb)}</td></tr><tr><td>Dispatched</td><td>${fmtD(t.date)}</td></tr>`:''}${t.url&&/^https:\/\//.test(t.url)?`<tr><td>Courier site</td><td><a href="${esc(t.url)}" target="_blank" rel="noopener">Open tracking page</a></td></tr>`:''}${t.update?`<tr><td>Latest note</td><td>${esc(t.update)}</td></tr>`:''}${t.delivered?`<tr><td>Delivered</td><td>${fmtD(t.delivered)}</td></tr>`:''}</tbody></table>${t.sample?'<span class="sample">Sample order</span>':''}</div>`;
+}
+function vInfo(){
+ const s=set();
+ return `<h1>${esc(shopName())}</h1><div class="grid g2"><div class="card"><h3>Contact</h3>${s.phone||s.whatsapp||s.address||s.email?`<table class="spec"><tbody>${s.phone?`<tr><td>Phone</td><td>${esc(showPhone(s.phone))}</td></tr>`:''}${s.whatsapp?`<tr><td>WhatsApp</td><td><a href="${wa(s.whatsapp,'Namaste '+shopName()+',')}" target="_blank" rel="noopener">${esc(showPhone(s.whatsapp))}</a></td></tr>`:''}${s.email?`<tr><td>Email</td><td>${esc(s.email)}</td></tr>`:''}${s.address?`<tr><td>Address</td><td>${esc(s.address)}</td></tr>`:''}${s.gstin?`<tr><td>GSTIN</td><td>${esc(s.gstin)}</td></tr>`:''}</tbody></table>`:'<p class="mute small">The shop has not added contact details yet.</p>'}</div>
+ <div class="card"><h3>Payment</h3>${s.upi?`<p>Pay by UPI to <b>${esc(s.upi)}</b> <button class="btn sm" data-act="copy" data-t="${esc(s.upi)}">Copy</button></p>`:'<p class="mute small">UPI details will be shared with your order.</p>'}<p class="small mute">Send the UPI transaction reference (UTR) after paying. The shop marks an order paid only after checking it in their account.</p></div>
+ <div class="card"><h3>Delivery</h3><p class="small">${S.mode==='wholesale'?(num(s.delivery?.wholeFlat)?`Wholesale delivery: ${inr(s.delivery.wholeFlat)} per order.`:'Wholesale delivery is charged at actual cost.'):`Reseller orders: ${inr(s.delivery?.resellFlat)} per order${num(s.delivery?.resellFreeAbove)?`, free above ${inr(s.delivery.resellFreeAbove)}`:''}.`}</p>${s.delivery?.note?`<p class="small">${esc(s.delivery.note)}</p>`:''}</div>
+ <div class="card"><h3>Returns</h3><p class="small" style="white-space:pre-line">${s.returns?esc(s.returns):'The shop has not published a return policy yet. Ask before ordering.'}</p></div></div>`;
+}
+
+/* ---------- orders ---------- */
+const OF={open:['Open',o=>!['delivered','cancelled'].includes(o.status)],new:['New',o=>o.status==='new'],verify:['Verify payment',o=>(o.pay?.entries||[]).some(e=>e.st==='unverified')&&o.status!=='cancelled'],reserved:['To pack',o=>o.status==='reserved'],todispatch:['To dispatch',o=>['packing','billed'].includes(o.status)],transit:['In transit',o=>['dispatched','in_transit'].includes(o.status)],due:['Payment due',o=>o.status!=='cancelled'&&tot(o).bal>0],delivered:['Delivered',o=>o.status==='delivered'],issue:['Issues',o=>o.status==='issue'],cancelled:['Cancelled',o=>o.status==='cancelled'],all:['All',()=>true]};
+function myOrders(){return isStaffRole()?S.d.orders:S.d.orders.filter(o=>o.createdBy===S.me.key)}
+function ordList(){
+ if(!S.ready.orders&&!S.d.orders.length)return S.slow||S.err.orders?'<p class="note bad">Orders can\'t be reached right now. They will load by themselves when the connection is back.</p>':'<div class="sk" style="height:90px;margin:8px 0"></div>'.repeat(3);
+ const q=S.f.oq.toLowerCase(),f=(OF[S.f.ost]||OF.open)[1];
+ const L=myOrders().filter(o=>f(o)&&(!S.f.omode||o.mode===S.f.omode)&&(!q||[o.no,o.cust?.name,o.cust?.phone,o.by?.name,o.by?.phone,o.disp?.awb].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.createdAt-a.createdAt);
+ if(!myOrders().length)return empty('No orders yet',isStaffRole()?'New orders from resellers and wholesale buyers will appear here.':'Orders you place will appear here.',isStaffRole()&&S.realRole==='admin'?'<a class="btn" href="#import">Add an order from WhatsApp</a>':'<a class="btn p" href="#catalogue">Browse catalogue</a>');
+ if(!L.length)return empty('Nothing here','No orders match this filter.');
+ return L.map(o=>{const t=tot(o);return `<a class="card oc" href="#o-${esc(o.id)}" style="margin-bottom:10px"><div class="row sp"><b>${esc(o.no)}</b>${stPill(o.status)}</div><div class="row sp small"><span>${esc(o.mode==='wholesale'?(o.by?.biz||o.by?.name):o.by?.name)} → ${esc(o.cust?.name)}, ${esc(o.cust?.city)}</span><span class="num"><b>${inr(t.due)}</b></span></div><div class="row sp tiny mute"><span>${o.mode==='wholesale'?'Wholesale':'Reselling'} · ${t.units} pcs · ${fmtDT(o.createdAt)}</span><span>${t.bal>0?`<span class="${t.pend?'warn':'bad'}">${t.pend?'Payment to verify':'Due '+inr(t.bal)}</span>`:'<span class="ok">Paid</span>'}${o.sample?' <span class="sample">Sample</span>':''}</span></div></a>`}).join('');
+}
+function vOrders(){
+ const staff=isStaffRole();
+ return `<div class="row sp"><h1 style="margin:0">${staff?'Orders':'My orders'}</h1>${staff&&can('orders')?'<a class="btn sm" href="#import">+ From WhatsApp</a>':''}</div>
+ <div class="chips" style="margin-top:8px">${Object.entries(OF).filter(([k])=>staff||['open','delivered','all'].includes(k)).map(([k,[t]])=>`<button class="chip ${S.f.ost===k?'on':''}" data-act="f" data-k="ost" data-v="${k}">${t}</button>`).join('')}</div>
+ ${staff?`<div class="chips"><button class="chip ${!S.f.omode?'on':''}" data-act="f" data-k="omode" data-v="">Both</button><button class="chip ${S.f.omode==='resell'?'on':''}" data-act="f" data-k="omode" data-v="resell">Reselling</button><button class="chip ${S.f.omode==='wholesale'?'on':''}" data-act="f" data-k="omode" data-v="wholesale">Wholesale</button></div>`:''}
+ <input type="search" placeholder="Search order no., name, phone, tracking no." value="${esc(S.f.oq)}" data-filter="oq" aria-label="Search orders"><div id="live" style="margin-top:12px">${ordList()}</div>`;
+}
+const addr=c=>[c.l1,c.l2,c.lm&&('Near '+c.lm),c.city,c.dist,c.state&&(c.state+(c.pin?' – '+c.pin:''))].filter(Boolean).join(', ');
+function orderActions(o){
+ const s=o.status,t=tot(o),A=[],b=(act,txt,cls='')=>A.push(`<button class="btn ${cls}" data-act="${act}" data-id="${esc(o.id)}">${txt}</button>`);
+ if(['new','pay_pending','paid'].includes(s)||(t.bal>0&&!['cancelled'].includes(s)))if(can('orders')||can('payments'))b('paymodal','Record payment');
+ if(s==='new'&&can('orders'))b('reqpay','Ask for payment','p');
+ if(['new','pay_pending'].includes(s)&&S.role==='admin')b('credit','Approve credit terms');
+ if(s==='paid'&&can('payments'))b('reserve','Reserve stock','p');
+ if(s==='reserved'&&can('packing'))b('packing','Start packing','p');
+ if(s==='packing'&&can('billing'))b('bill','Mark billed','p');
+ if(s==='billed'&&can('dispatch'))b('dispatch','Dispatch','p');
+ if(['dispatched','in_transit'].includes(s)&&can('tracking')){b('trackupd','Update tracking');b('deliver','Mark delivered','p')}
+ if(['dispatched','in_transit','delivered'].includes(s)&&can('orders'))b('issue','Return / issue');
+ if(!['dispatched','in_transit','delivered','cancelled','issue'].includes(s)&&can('orders'))b('cancel','Cancel order','d');
+ return A.join('');
+}
+function vOrder(id){
+ const o=S.d.orders.find(x=>x.id===id);
+ if(!o)return S.ready.orders?empty('Order not found','It may have been removed, or you may not have access to it.','<a class="btn" href="#orders">All orders</a>'):'<div class="sk" style="height:400px"></div>';
+ const t=tot(o),w=o.mode==='wholesale',c=o.cust||{},staff=isStaffRole(),ent=o.pay?.entries||[];
+ const fi=FLOW.indexOf(o.status==='paid'?'pay_pending':o.status);
+ return `<p style="margin:0 0 8px"><a href="#orders">← Orders</a></p><div class="row sp"><h1 style="margin:0">${esc(o.no)}</h1>${stPill(o.status)}</div><p class="small mute" style="margin:4px 0">${w?'Wholesale order':'Reseller order'} · placed ${fmtDT(o.createdAt)}${o.src==='whatsapp'?' · from WhatsApp':''} ${o.sample?'<span class="sample">Sample order</span>':''}</p>
+ ${['cancelled','issue'].includes(o.status)?'':`<div class="tl">${FLOWL.map((l,k)=>`<div class="${k<=fi?'d':''}">${l}</div>`).join('')}</div>`}
+ ${o.stockShort?`<p class="note bad">Stock could not be reserved: ${esc(o.stockShort)}</p>`:''}
+ ${staff?`<div class="row" style="margin:10px 0">${orderActions(o)}</div>`:''}
+ <div class="two"><div>
+ <div class="card"><h3>Items</h3><table><thead><tr><th>Saree</th><th class="num">Qty</th><th class="num">Price</th>${w?'':'<th class="num">Sells at</th>'}</tr></thead><tbody>${o.items.map(i=>`<tr><td><a href="#p-${esc(i.pid)}">${esc(i.name)}</a><div class="tiny mute">${esc(i.code)}${staff&&i.alloc?.length?' · from '+i.alloc.map(a=>`${esc(locName(S.d.stock.find(r=>r.id===a.sid)?.loc))} ×${a.q}`).join(', '):''}</div></td><td class="num">${i.qty}</td><td class="num">${inr(i.unit)}</td>${w?'':`<td class="num">${inr(i.sell)}</td>`}</tr>`).join('')}</tbody></table>${sumHtml(o)}</div>
+ <div class="card" style="margin-top:12px"><h3>Payment</h3><p class="small">Method chosen: <b>${esc(o.paym)}</b>${o.pay?.credit?` · <span class="ok">Credit approved</span>${o.pay.credit.due?' (due '+fmtD(o.pay.credit.due)+')':''}`:''}</p><div class="row sp"><span>Verified paid</span><b class="ok">${inr(t.paid)}</b></div>${t.pend?`<div class="row sp"><span>Waiting for verification</span><b class="warn">${inr(t.pend)}</b></div>`:''}<div class="row sp"><span>Balance due</span><b class="${t.bal>0?'bad':'ok'}">${inr(t.bal)}</b></div>
+ ${ent.length?`<table style="margin-top:8px"><tbody>${ent.map(e=>`<tr><td>${inr(e.amt)} · ${esc(e.method)}<div class="tiny mute">Ref ${esc(e.ref||'—')} · ${fmtD(e.date)} · added by ${esc(who(e.by))}</div>${e.proof?`<a class="tiny" href="${mediaUrl({id:e.proof})}" target="_blank" rel="noopener">View screenshot</a>`:''}${e.note?`<div class="tiny">${esc(e.note)}</div>`:''}</td><td class="num">${e.st==='verified'?`<span class="ok small">Verified</span><div class="tiny mute">${esc(who(e.vBy))}</div>`:e.st==='rejected'?'<span class="bad small">Rejected</span>':`<span class="warn small">Not verified</span>${can('payments')?`<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn sm p" data-act="verify" data-id="${esc(o.id)}" data-e="${esc(e.id)}">Verify</button><button class="btn sm d" data-act="reject" data-id="${esc(o.id)}" data-e="${esc(e.id)}">Reject</button></div>`:''}`}</td></tr>`).join('')}</tbody></table>`:'<p class="small mute">No payment recorded yet.</p>'}
+ ${!staff&&t.bal>0&&o.status!=='cancelled'?`<button class="btn" style="margin-top:8px" data-act="paymodal" data-id="${esc(o.id)}">I have paid: add reference</button>`:''}
+ <p class="tiny mute">A payment counts only after someone with payment rights checks it in the bank or UPI account. Screenshots are kept for reference only.</p></div>
+ ${o.disp?.courier?`<div class="card" style="margin-top:12px"><h3>Dispatch</h3><table class="spec"><tbody><tr><td>Courier</td><td>${esc(o.disp.courier)}</td></tr><tr><td>Tracking no.</td><td>${esc(o.disp.awb)}</td></tr><tr><td>Dispatch date</td><td>${fmtD(o.disp.date)}</td></tr><tr><td>Shipping cost</td><td>${inr(o.disp.charge)}</td></tr>${o.disp.url&&/^https:\/\//.test(o.disp.url)?`<tr><td>Tracking page</td><td><a href="${esc(o.disp.url)}" target="_blank" rel="noopener">Open</a></td></tr>`:''}${(o.disp.updates||[]).map(u=>`<tr><td>${fmtDT(u.at)}</td><td>${esc(u.note)}</td></tr>`).join('')}${o.deliv?`<tr><td>Delivered</td><td>${fmtD(o.deliv.date)} · confirmed by ${esc(o.deliv.conf)}${o.deliv.note?' · '+esc(o.deliv.note):''}</td></tr>`:''}</tbody></table></div>`:''}
+ ${o.issue?`<div class="card" style="margin-top:12px"><h3>Return / issue</h3><p class="small"><b>${esc(o.issue.type)}</b> · ${fmtDT(o.issue.at)}<br>${esc(o.issue.note)}${o.issue.restock?`<br>Restocked: ${esc(o.issue.restock)}`:''}</p></div>`:''}
+ </div><div>
+ <div class="card"><h3>${w?'Buyer':'Reseller'}</h3><p class="small" style="margin:0"><b>${esc(o.by?.name)}</b>${o.by?.biz?' · '+esc(o.by.biz):''}<br>${esc(showPhone(o.by?.phone))}${o.by?.gst?'<br>GSTIN '+esc(o.by.gst):''}</p>
+ <h3 style="margin-top:12px">Deliver to</h3><p class="small" style="margin:0"><b>${esc(c.name)}</b> · ${esc(showPhone(c.phone))}${c.alt?' / '+esc(showPhone(c.alt)):''}<br>${esc(addr(c))}</p>${o.notes?`<p class="small"><b>Notes:</b> ${esc(o.notes)}</p>`:''}</div>
+ ${staff?`<div class="card" style="margin-top:12px"><h3>Documents</h3><div class="row"><button class="btn" data-act="invoice" data-id="${esc(o.id)}" ${o.invNo?'':'disabled'}>Invoice</button><button class="btn" data-act="packlist" data-id="${esc(o.id)}" ${['new','pay_pending'].includes(o.status)?'disabled':''}>Packing list</button></div><p class="tiny mute">${o.invNo?'Invoice '+esc(o.invNo):'The invoice is created when the order is marked billed.'} The packing list is ready once the order is confirmed.</p></div>
+ <div class="card" style="margin-top:12px"><h3>WhatsApp messages</h3><p class="tiny mute">Each button opens WhatsApp with the message ready. Check it and tap Send yourself.</p><label class="f">Send to<select id="warcp"><option value="by">${esc(w?'Buyer':'Reseller')}: ${esc(showPhone(o.by?.phone))}</option>${normPhone(c.phone)!==normPhone(o.by?.phone)?`<option value="cust">${w?'Receiver':'Customer'}: ${esc(showPhone(c.phone))}</option>`:''}</select></label><div class="row" style="margin-top:8px">${Object.keys(TPL).map(k=>`<button class="btn sm wa" data-act="watpl" data-id="${esc(o.id)}" data-k="${k}">${TPLN[k]}</button>`).join('')}</div></div>`:''}
+ <div class="card" style="margin-top:12px"><h3>History</h3>${(o.hist||[]).slice().reverse().map(h=>`<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line)"><b>${esc(lbl(h.s))}</b> · ${fmtDT(h.at)}${staff?' · '+esc(who(h.by)):''}${h.note?`<div class="tiny mute">${esc(h.note)}</div>`:''}</div>`).join('')}</div>
+ </div></div>`;
+}
+function fillTpl(o,k,rcp,extra={}){
+ const s=set(),t=tot(o),toCust=rcp==='cust'&&o.mode==='resell';
+ const lastPaid=(o.pay?.entries||[]).filter(e=>e.st==='verified').slice(-1)[0];
+ const map={name:(rcp==='cust'?o.cust?.name:o.by?.name)||'',no:o.no,shop:shopName(),items:o.items.map(i=>`• ${i.name} (${i.code}) × ${i.qty}`).join('\n'),total:inr(toCust?t.cust:t.due),balance:inr(t.bal),paid:inr(lastPaid?lastPaid.amt:t.paid),upi:s.upi||'(ask us for payment details)',courier:o.disp?.courier||'',awb:o.disp?.awb||'',trackurl:o.disp?.url||'',update:(o.disp?.updates||[]).slice(-1)[0]?.note||lbl(o.status),...extra};
+ return ((s.tpl||{})[k]||TPL[k]).replace(/\{(\w+)\}/g,(m,x)=>map[x]??m);
+}
+function invoiceHtml(o){
+ const s=set(),t=tot(o),b=o.by||{},c=o.cust||{};
+ return `<div class="inv" id="invdoc"><div class="ih"><div style="display:flex;gap:10px;align-items:center"><div class="cr">${crest()}</div><div><div class="ttl">${esc(shopName())}</div><div style="font-size:12px">${esc(s.address||'')}${s.phone?' · Phone '+esc(showPhone(s.phone)):''}${s.email?' · '+esc(s.email):''}${s.gstin?'<br>GSTIN '+esc(s.gstin):''}</div></div></div><div style="text-align:right"><b style="letter-spacing:.06em">${t.gst?'TAX INVOICE':'INVOICE'}</b><br>No. ${esc(o.invNo)}<br>Date ${fmtD(o.invAt)}<br>Order ${esc(o.no)}</div></div><div style="height:10px"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="box"><b>Bill to</b><br>${esc(b.biz||b.name)}${b.biz?'<br>'+esc(b.name):''}<br>${esc(showPhone(b.phone))}${b.gst?'<br>GSTIN '+esc(b.gst):''}</div><div class="box"><b>Ship to</b><br>${esc(c.name)}, ${esc(showPhone(c.phone))}<br>${esc(addr(c))}</div></div>
+ <table style="margin-top:10px"><thead><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${o.items.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}<br><small>${esc(i.code)}</small></td><td class="num">${i.qty}</td><td class="num">${inr(i.unit)}</td><td class="num">${inr(i.unit*i.qty)}</td></tr>`).join('')}</tbody></table>
+ <table class="sum" style="margin-top:6px;max-width:320px;margin-left:auto"><tbody><tr><td>Subtotal</td><td class="num">${inr(t.base)}</td></tr>${t.gst?`<tr><td>GST ${t.gpct}%</td><td class="num">${inr(t.gst)}</td></tr>`:''}<tr><td>Delivery</td><td class="num">${inr(t.del)}</td></tr><tr class="t"><td>Total</td><td class="num">${inr(t.due)}</td></tr><tr><td>Paid (verified)</td><td class="num">${inr(t.paid)}</td></tr><tr><td><b>Balance</b></td><td class="num"><b>${inr(t.bal)}</b></td></tr></tbody></table>
+ <p style="font-size:12px;margin:8px 0 0"><b>Amount in words:</b> ${esc(inWords(t.due))}</p>${s.upi?`<p style="font-size:12px;margin:4px 0 0"><b>UPI:</b> ${esc(s.upi)}</p>`:''}${s.returns?`<p style="font-size:12px;margin-top:8px;white-space:pre-line"><b>Returns:</b> ${esc(s.returns)}</p>`:''}<div class="sign"><span>Thank you for your business.</span><span style="text-align:center">For ${esc(shopName())}<br><br><br>Authorised signatory</span></div></div>`;
+}
+function packHtml(o){
+ const c=o.cust||{};
+ return `<div class="inv" id="invdoc"><div class="ih"><div style="display:flex;gap:10px;align-items:center"><div class="cr">${crest()}</div><div class="ttl">${esc(shopName())}</div></div><b>PACKING LIST</b></div><b style="font-size:16px">${esc(o.no)}</b><br>${o.mode==='wholesale'?'Wholesale':'Reseller'} order · ${fmtD(Date.now())}<hr><b>Ship to</b><br>${esc(c.name)} · ${esc(showPhone(c.phone))}${c.alt?' / '+esc(showPhone(c.alt)):''}<br>${esc(addr(c))}
+ <table style="margin-top:10px"><thead><tr><th>✓</th><th>Item</th><th class="num">Qty</th><th>Pick from</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>☐</td><td>${esc(i.name)}<br><small>${esc(i.code)} · ${esc(P(i.pid)?.colour||'')}</small></td><td class="num">${i.qty}</td><td>${(i.alloc||[]).map(a=>esc(locName(S.d.stock.find(r=>r.id===a.sid)?.loc))+' ×'+a.q).join('<br>')||'—'}</td></tr>`).join('')}</tbody></table>
+ ${o.notes?`<p><b>Notes:</b> ${esc(o.notes)}</p>`:''}<p style="font-size:12px">Packed by: ____________ &nbsp; Checked by: ____________ &nbsp; Parcels: ____</p></div>`;
+}
+
+/* ---------- stock ---------- */
+function vStock(){
+ if(!can('stock'))return empty('No access','Ask the owner for stock permission.');
+ const pr=S.d.products;
+ const low=pr.filter(p=>avState(p)!=='in');
+ const tl=S.d.stock.reduce((a,r)=>{a.on+=int(r.onHand);a.res+=int(r.reserved);a.sold+=int(r.sold);a.dmg+=int(r.damaged);return a},{on:0,res:0,sold:0,dmg:0});
+ return `<div class="row sp"><h1 style="margin:0">Stock</h1><div class="row"><button class="btn p sm" data-act="receive">+ Receive stock</button><button class="btn sm" data-act="adjust">Adjust / damaged</button></div></div>
+ <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${tl.on-tl.res}</b><span>Available to sell</span></div><div class="kpi"><b>${tl.res}</b><span>Reserved for orders</span></div><div class="kpi"><b>${tl.sold}</b><span>Sold (dispatched)</span></div><div class="kpi"><b>${tl.dmg}</b><span>Damaged</span></div></div>
+ ${low.length?`<div class="note bad" style="margin-top:12px"><b>Low-stock alerts</b><br>${low.map(p=>`<a href="#p-${esc(p.id)}">${esc(p.code)} ${esc(p.name)}</a>: ${avail(p.id)} available (alert at ${lowAt(p)})`).join('<br>')}</div>`:''}
+ ${!pr.length?empty('No products','Add sarees to the catalogue first.'):`<div class="card scroll" style="margin-top:12px;padding:6px 10px"><table style="min-width:560px"><thead><tr><th>Saree</th><th>Stock point / vendor</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th><th class="num">Sold</th><th class="num">Damaged</th></tr></thead><tbody>${pr.map(p=>{const rs=rowsFor(p.id);return rs.length?rs.map((r,i)=>`<tr>${i?'<td></td>':`<td><b>${esc(p.code)}</b> ${esc(p.name)}</td>`}<td>${esc(locName(r.loc))}${S.realRole==='admin'||can('vendors')?' · '+esc(venName(r.vid)):''}</td><td class="num">${int(r.onHand)}</td><td class="num">${int(r.reserved)}</td><td class="num"><b class="${rowAv(r)<=0?'bad':''}">${rowAv(r)}</b></td><td class="num">${int(r.sold)}</td><td class="num">${int(r.damaged)}</td></tr>`).join(''):`<tr><td><b>${esc(p.code)}</b> ${esc(p.name)}</td><td class="mute">No stock recorded</td><td class="num">0</td><td></td><td class="num"><b class="bad">0</b></td><td></td><td></td></tr>`}).join('')}</tbody></table></div>`}
+ <h2 style="margin-top:20px">Recent stock changes</h2>${auditList('stock',15)}`;
+}
+
+/* ---------- vendors ---------- */
+function vVendors(){
+ if(!can('vendors'))return empty('No access','Ask the owner for vendor permission.');
+ const V=S.d.vendors,L=S.d.locations;
+ return `<div class="row sp"><h1 style="margin:0">Vendors</h1><button class="btn p sm" data-act="vendor">+ Add vendor</button></div>
+ ${V.length?V.map(v=>{const sp=S.d.supplies.filter(x=>x.vid===v.id),inStock=S.d.stock.filter(r=>r.vid===v.id).reduce((a,r)=>a+rowAv(r),0);return `<div class="card" style="margin-top:12px"><div class="row sp"><h3 style="margin:0">${esc(v.name)}</h3><div class="row">${v.sample?'<span class="sample">Sample</span>':''}<button class="btn sm" data-act="vendor" data-id="${esc(v.id)}">Edit</button></div></div><p class="small mute" style="margin:4px 0">${esc(v.person||'')}${v.phone?' · '+esc(showPhone(v.phone)):''}${v.city?' · '+esc(v.city):''}${v.gstin?' · GSTIN '+esc(v.gstin):''}</p><p class="small">${inStock} pcs of this vendor's sarees available in your stock.</p>
+ ${sp.length?`<table class="stack"><thead><tr><th>Saree</th><th class="num">Purchase cost</th><th class="num">Vendor wholesale rate</th><th class="num">Qty available at vendor</th><th></th></tr></thead><tbody>${sp.map(x=>`<tr><td>${esc(P(x.pid)?.code||'')} ${esc(P(x.pid)?.name||'Removed saree')}</td><td class="num">${inr(x.cost)}</td><td class="num">${inr(x.rate)}</td><td class="num">${int(x.vqty)}</td><td><button class="btn sm" data-act="supply" data-id="${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="small mute">No sarees linked yet.</p>'}<button class="btn sm" style="margin-top:8px" data-act="supply" data-vid="${esc(v.id)}">+ Link a saree</button></div>`}).join(''):empty('No vendors yet','Add the weavers and suppliers you buy from.')}
+ <div class="row sp" style="margin-top:22px"><h2 style="margin:0">Stock points</h2><button class="btn sm" data-act="loc">+ Add stock point</button></div>
+ ${L.length?`<div class="grid g2" style="margin-top:10px">${L.map(l=>`<div class="card"><div class="row sp"><b>${esc(l.name)}</b><button class="btn sm" data-act="loc" data-id="${esc(l.id)}">Edit</button></div><p class="small mute" style="margin:2px 0">${esc(l.address||'')}</p><p class="small">${S.d.stock.filter(r=>r.loc===l.id).reduce((a,r)=>a+rowAv(r),0)} pcs available here ${l.sample?'<span class="sample">Sample</span>':''}</p></div>`).join('')}</div>`:empty('No stock points','Add your shop, godown or any place you keep stock.')}`;
+}
+
+/* ---------- reports ---------- */
+function vReports(){
+ if(!can('reports'))return empty('No access','Ask the owner for report permission.');
+ const days=S.f.rng==='all'?1e9:+S.f.rng,from=Date.now()-days*864e5;
+ const O=S.d.orders.filter(o=>o.createdAt>=from),live=O.filter(o=>o.status!=='cancelled');
+ const R=live.filter(o=>o.mode==='resell'),Wh=live.filter(o=>o.mode==='wholesale');
+ const sum=(L,f)=>L.reduce((a,o)=>a+f(tot(o)),0);
+ const due=live.filter(o=>tot(o).bal>0);
+ const sold={};for(const o of live.filter(o=>['dispatched','in_transit','delivered'].includes(o.status)))for(const i of o.items)sold[i.pid]=(sold[i.pid]||0)+i.qty;
+ const soldL=Object.entries(sold).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...soldL.map(x=>x[1]));
+ const byRes={};for(const o of R){const k=o.by?.name||'Unknown';byRes[k]=(byRes[k]||0)+tot(o).margin}
+ const cost={};for(const x of S.d.supplies)cost[x.pid]=Math.min(cost[x.pid]??1e12,num(x.cost));
+ let gp=0,gpOk=true;for(const o of live)for(const i of o.items){if(cost[i.pid]==null){gpOk=false;continue}gp+=(i.unit-cost[i.pid])*i.qty}
+ const ds={};for(const o of O)ds[o.status]=(ds[o.status]||0)+1;
+ const vs={};for(const r of S.d.stock){vs[r.vid]=(vs[r.vid]||0)+rowAv(r)}
+ const rb=(L)=>L.length?`<div class="bars">${L.map(([k,v,m,t])=>`<div class="r"><span>${esc(k)}</span><div style="background:var(--bg2);border-radius:5px"><div class="bar" style="width:${Math.max(2,v/m*100)}%"></div></div><span class="num">${t}</span></div>`).join('')}</div>`:'<p class="small mute">Nothing yet.</p>';
+ return `<h1>Reports</h1><div class="chips">${[['7','7 days'],['30','30 days'],['90','90 days'],['all','All time']].map(([k,t])=>`<button class="chip ${S.f.rng===k?'on':''}" data-act="f" data-k="rng" data-v="${k}">${t}</button>`).join('')}</div>
+ ${!S.ready.orders?'<div class="sk" style="height:200px"></div>':!O.length?empty('No orders in this period','Reports fill in as orders come in.'):`
+ <div class="kpis" style="margin-top:8px"><div class="kpi"><b>${inr(sum(R,t=>t.base))}</b><span>Reselling sales · ${R.length} orders</span></div><div class="kpi"><b>${inr(sum(Wh,t=>t.base))}</b><span>Wholesale sales · ${Wh.length} orders</span></div><div class="kpi"><b>${inr(sum(R,t=>t.margin))}</b><span>Reseller margins earned</span></div><div class="kpi alert"><b>${inr(due.reduce((a,o)=>a+tot(o).bal,0))}</b><span>Payments due · ${due.length} orders</span></div>${S.realRole==='admin'?`<div class="kpi"><b>${inr(gp)}</b><span>Your gross margin over purchase cost${gpOk?'':' (some sarees have no cost recorded)'}</span></div>`:''}</div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Sales: reselling vs wholesale</h3>${rb([['Reselling',sum(R,t=>t.base),Math.max(1,sum(R,t=>t.base),sum(Wh,t=>t.base)),inr(sum(R,t=>t.base))],['Wholesale',sum(Wh,t=>t.base),Math.max(1,sum(R,t=>t.base),sum(Wh,t=>t.base)),inr(sum(Wh,t=>t.base))]])}<p class="tiny mute">Shop prices before GST and delivery, cancelled orders left out.</p></div>
+ <div class="card"><h3>Stock sold (dispatched)</h3>${rb(soldL.slice(0,8).map(([k,v])=>[P(k)?.code||k,v,mx,v+' pcs']))}</div>
+ <div class="card"><h3>Reseller margins</h3>${rb(Object.entries(byRes).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v],_,a)=>[k,Math.max(0,v),Math.max(1,...a.map(x=>x[1])),inr(v)]))}</div>
+ <div class="card"><h3>Dispatch status</h3>${rb(Object.keys(ST).filter(k=>ds[k]).map(k=>[lbl(k),ds[k],Math.max(...Object.values(ds)),ds[k]]))}</div>
+ <div class="card"><h3>Payments due</h3>${due.length?`<table><tbody>${due.slice(0,10).map(o=>`<tr><td><a href="#o-${esc(o.id)}">${esc(o.no)}</a><div class="tiny mute">${esc(o.by?.name)}</div></td><td class="num">${inr(tot(o).bal)}</td></tr>`).join('')}</tbody></table>`:'<p class="small mute">No payments due.</p>'}</div>
+ ${S.realRole==='admin'||can('vendors')?`<div class="card"><h3>Vendor stock available</h3>${rb(Object.entries(vs).map(([k,v],_,a)=>[venName(k),v,Math.max(1,...a.map(x=>x[1])),v+' pcs']))}</div>`:''}</div>`}`;
+}
+
+/* ---------- audit ---------- */
+function auditList(kind,n=100){
+ const L=S.d.audit.filter(a=>!kind||a.kind===kind).slice(0,n);
+ if(!S.ready.audit&&!L.length)return '<div class="sk" style="height:80px"></div>';
+ if(!L.length)return '<p class="small mute">No changes recorded yet.</p>';
+ return `<div class="card" style="padding:4px 12px">${L.map(a=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)" class="small"><div class="row sp"><b>${esc({stock:'Stock',price:'Price',payment:'Payment',order:'Order',setup:'Setup',product:'Product'}[a.kind]||a.kind)}</b><span class="tiny mute">${fmtDT(a.at)}</span></div>${esc(a.msg)}<div class="tiny mute">by ${esc(who(a.by))}</div></div>`).join('')}</div>`;
+}
+function vAudit(){
+ if(S.realRole!=='admin'&&!can('reports'))return empty('No access','Only the owner can see the full history.');
+ return `<h1>Change history</h1><p class="small mute">Every stock, price, payment and order-status change is recorded here with who made it and when. Entries can't be edited from the app.</p><div class="chips">${[['','All'],['order','Orders'],['payment','Payments'],['stock','Stock'],['price','Prices'],['product','Products'],['setup','Setup']].map(([k,t])=>`<button class="chip ${S.f.akind===k?'on':''}" data-act="f" data-k="akind" data-v="${k}">${t}</button>`).join('')}</div>${auditList(S.f.akind,200)}`;
+}
+
+/* ---------- import from WhatsApp ---------- */
+function vImport(){
+ if(!can('orders'))return empty('No access','Ask the owner for order permission.');
+ return `<h1>Add an order from WhatsApp</h1><p class="small">Resellers and buyers without app access send orders on WhatsApp. Paste the whole message here: the app reads the order code at the end and fills in the order for you to check.</p><form id="imp" class="card" novalidate><label class="f">WhatsApp message<textarea name="t" style="min-height:200px" placeholder="Paste the message, including the line that starts with SVORDER:"></textarea></label><button class="btn p" style="margin-top:10px">Read order</button><p class="bad small" id="imperr" role="alert"></p></form><div id="impout"></div>`;
+}
+
+/* ---------- more ---------- */
+function vMore(){
+ const L=[['reports','Reports','Sales, margins, payments due, stock sold','reports'],['vendors','Vendors and stock points','Contacts, purchase costs, vendor stock','vendors'],['audit','Change history','Who changed stock, prices, payments and orders','reports'],['import','Add order from WhatsApp','Paste a reseller\'s WhatsApp order','orders'],...(isStaffRole()?[['track','Track an order','Look up status by order number',null]]:[]),['info','Shop info for buyers','What resellers and buyers see',null],['setup','Setup','Business details, payments, delivery, users','setup']].filter(x=>!x[3]||can(x[3]));
+ return `<h1>More</h1><div class="grid g2">${L.map(([h,t,d])=>`<a class="card oc" href="#${h}"><b>${t}</b><div class="small mute">${d}</div></a>`).join('')}</div>${S.realRole==='admin'?`<div class="card" style="margin-top:14px"><h3>Preview the app as</h3><p class="small mute">See exactly what each role sees. Your own access does not change.</p><div class="chips">${[['','Owner'],['staff','Staff'],['reseller','Reseller'],['wholesale','Wholesale buyer']].map(([k,t])=>`<button class="chip ${(S.preview||'')===k?'on':''}" data-act="preview" data-v="${k}">${t}</button>`).join('')}</div></div>`:''}`;
+}
+
+/* ---------- setup ---------- */
+function vSetup(){
+ if(!can('setup')&&!can('users'))return empty('No access','Only the owner can change setup.');
+ const s=set(),d=s.delivery||{},M=S.d.members;
+ const integ=(name,state,cls,body)=>`<div class="card"><div class="row sp"><h3 style="margin:0">${name}</h3><span class="pill ${cls}">${state}</span></div><div class="small" style="margin-top:6px">${body}</div></div>`;
+ return `<h1>Setup</h1>${s.sample?'<p class="note">Delivery charges below are starter values. Check them before you take real orders.</p>':''}
+ ${can('setup')?`<form id="setb" class="card" novalidate><h2>Business details</h2>
+ <div class="row" style="gap:14px"><div class="logo" style="width:64px;height:64px;font-size:24px;background:var(--mar);color:#fff">${s.logoId?`<img alt="Logo" src="${mediaUrl({id:s.logoId})}">`:'SV'}</div>${S.assets?`<label class="f" style="flex:1">Logo <span class="h">square image works best</span><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>`:'<p class="small mute" style="flex:1">Logo upload works for the owner and editors in the Claude app.</p>'}</div>
+ <div class="f2">${fld('Business name','name',s.name||'Svara Reselling','required')}${fld('Phone','phone',s.phone,'inputmode="tel"','10-digit')}${fld('WhatsApp number','whatsapp',s.whatsapp,'inputmode="tel"','orders and messages')}${fld('Email','email',s.email,'type="email"')}${fld('GSTIN','gstin',s.gstin,'maxlength="15" style="text-transform:uppercase"','optional')}${fld('GST % on invoices','gstPct',s.gstPct||0,'type="number" min="0" max="28" step="0.5"','0 = no GST line')}</div>
+ ${ta('Shop address','address',s.address)}
+ <h3 style="margin-top:14px">Delivery rules</h3><div class="f2">${fld('Reseller delivery charge (₹ per order)','resellFlat',d.resellFlat??0,'type="number" min="0"')}${fld('Free reseller delivery above (₹)','resellFreeAbove',d.resellFreeAbove??0,'type="number" min="0"','0 = never free')}${fld('Wholesale delivery charge (₹ per order)','wholeFlat',d.wholeFlat??0,'type="number" min="0"','0 = actual cost')}</div>${fld('Delivery note shown to buyers','dnote',d.note,'','e.g. Dispatch in 2 working days')}
+ ${ta('Return policy','returns',s.returns,'shown on invoices and shop info')}
+ <h3 style="margin-top:14px">UPI for manual payments</h3>${fld('UPI ID','upi',s.upi,'placeholder="yourshop@okaxis" autocomplete="off"','shared with buyers in payment requests')}
+ <button class="btn p" style="margin-top:12px">Save business details</button><p class="small" id="setmsg" role="status"></p></form>`:''}
+ ${can('setup')?`<h2 style="margin-top:22px">Payments and integrations</h2><div class="grid g2">
+ ${integ('Manual UPI / bank payments',s.upi?'Active':'Add UPI ID',s.upi?'':'',`Buyers pay to your UPI ID or bank and send the transaction reference (UTR). Staff with payment rights check it in your account, then press Verify. ${s.upi?'':'<b>Add your UPI ID above.</b>'}`)}
+ ${integ('Razorpay','Not configured','',`Online card/UPI checkout is <b>not live</b>. To turn it on you need: an activated Razorpay account (KYC approved), the <b>Key ID</b>, the <b>Key Secret</b>, a <b>Webhook secret</b>, and a small server that creates Razorpay orders and checks payment signatures. The Key Secret must never be typed into this app, because anyone with app access could read it. Until then, use manual UPI above.`)}
+ ${integ('Google Pay for Business','Not configured','',`Google Pay already works today the manual way: buyers pay your UPI ID in Google Pay and send the UTR. Automatic confirmation needs Google Pay for Business approval, your <b>Merchant ID</b>, and a payment gateway or bank integration on a server. Not connected here.`)}
+ ${integ('WhatsApp','Share links only','',`Messages open in WhatsApp with the text ready and a person taps Send. Nothing is sent automatically. Automatic messages would need the WhatsApp Business Platform (Meta business verification, a phone number ID, an access token and approved templates) and a server, which this app does not have.`)}
+ </div>
+ <form id="tplf" class="card" style="margin-top:12px" novalidate><h3>WhatsApp message templates</h3><p class="tiny mute">Words in {braces} are filled in: {name} {no} {shop} {items} {total} {balance} {paid} {upi} {courier} {awb} {trackurl} {update}</p>${Object.keys(TPL).map(k=>ta(TPLN[k],'t_'+k,(s.tpl||{})[k]||TPL[k])).join('')}<div class="row" style="margin-top:10px"><button class="btn p">Save templates</button><button type="button" class="btn" data-act="tplreset">Reset to defaults</button></div></form>`:''}
+ ${can('users')?`<h2 style="margin-top:22px">Team and permissions</h2><div class="note">Access is controlled by Svara accounts and roles. Partners can browse, share sarees and submit orders. Owner and team accounts can manage products, stock and operational orders. Give operational access only to people you trust because staff may see customer and stock details.</div>
+ ${M.length?M.map(m=>`<form class="card mem" data-id="${esc(m.id)}" style="margin-top:10px" novalidate><div class="row sp"><b>${esc(m.name||S.names[m.id]||'Team member')}</b><span class="pill">${m.status==='pending'?'Waiting for approval':'Active'}</span></div><p class="small mute" style="margin:2px 0">${esc(showPhone(m.phone))}${m.req?' · asked to be '+esc(m.req):''}</p><label class="f">Role<select name="role">${[['staff','Staff'],['reseller','Reseller'],['wholesale','Wholesale buyer'],['admin','Co-owner / admin']].map(([v,t])=>opt(v,t,m.role||m.req)).join('')}</select></label><div class="f2" style="margin-top:6px">${PERMS.map(([k,t])=>`<label class="chk tiny"><input type="checkbox" name="perms" data-multi value="${k}" ${(m.perms||(m.status==='pending'?STAFF_DEFAULT:[])).includes(k)?'checked':''}> ${t}</label>`).join('')}</div><p class="tiny mute">Permissions apply to Staff. Resellers and buyers only browse, share and order; admins can do everything.</p><div class="row"><button class="btn p sm">${m.status==='pending'?'Approve':'Save'}</button><button type="button" class="btn sm d" data-act="rmmember" data-id="${esc(m.id)}">Remove</button></div></form>`).join(''):'<p class="small mute">No team members yet. Once an Editor opens the app and requests a role, they appear here.</p>'}`:''}
+ ${S.realRole==='admin'?sheetCard():''}${S.realRole==='admin'?`<h2 style="margin-top:22px">Sample data</h2><div class="card"><p class="small">${[S.d.products,S.d.vendors,S.d.orders,S.d.locations].some(L=>L.some(x=>x.sample))?'The app holds example sarees, vendors, stock points, stock and orders, all marked Sample. Remove them before you start using the app for real.':'No sample data left.'}</p>${[S.d.products,S.d.vendors,S.d.orders,S.d.locations].some(L=>L.some(x=>x.sample))?'<button class="btn d" data-act="clearsample">Remove all sample data</button>':''}</div>`:''}`;
+}
+
+/* ---------- product edit ---------- */
+function vEdit(id){
+ if(!can('products')&&!can('pricing'))return empty('No access','Ask the owner for product permission.');
+ const p=id==='new'?{active:true,forResell:true,forWholesale:true,moq:3,low:3,colors:['#7a1530','#d4a23a','#4a0d1e']}:P(id);
+ if(!p)return S.ready.products?empty('Saree not found',''):'<div class="sk" style="height:400px"></div>';
+ const po=can('products'),pr=can('pricing')||S.role==='admin',dis=po?'':'readonly';
+ const cats=[...new Set(['Kanjivaram silk','Banarasi silk','Soft silk','Mysore silk','Silk cotton','Cotton','Tussar','Organza','Georgette','Chiffon',...S.d.products.map(x=>x.cat).filter(Boolean)])];
+ return `<p style="margin:0 0 8px"><a href="${id==='new'?'#catalogue':'#p-'+esc(id)}">← Back</a></p><h1>${id==='new'?'Add a saree':'Edit '+esc(p.code)}</h1>
+ <form id="pe" data-id="${esc(id)}" novalidate><div class="two"><div class="card"><h3>Details</h3><div class="f2">${fld('Product code','code',p.code,`required ${id==='new'?'':'readonly'} style="text-transform:uppercase"`,'unique')}${fld('Name','pname',p.name,'required '+dis)}<label class="f">Type<input name="cat" list="cats" value="${esc(p.cat||'')}" ${dis}><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>${fld('Fabric','fabric',p.fabric,dis)}${fld('Design','design',p.design,dis)}${fld('Colour','colour',p.colour,dis)}${fld('Length','len',p.len,dis,'e.g. 5.5 m')}${fld('Blouse','blouse',p.blouse,dis,'e.g. 0.8 m running blouse')}</div>${ta('Description','desc',p.desc)}
+ <h3 style="margin-top:14px">Prices and quantities</h3><div class="f2">${fld('Reseller price (₹)','resell',p.resell,`type="number" min="0" required ${pr?'':'readonly'}`)}${fld('Wholesale rate (₹)','whole',p.whole,`type="number" min="0" required ${pr?'':'readonly'}`)}${fld('Wholesale minimum qty','moq',p.moq,`type="number" min="1" ${pr?'':'readonly'}`)}${fld('Suggested selling price (₹)','suggest',p.suggest,`type="number" min="0" ${pr?'':'readonly'}`,'optional')}${fld('Low-stock alert at','low',p.low,'type="number" min="0"')}</div>
+ <label class="chk"><input type="checkbox" name="active" ${p.active!==false?'checked':''}> Show in catalogue</label><label class="chk"><input type="checkbox" name="forResell" ${p.forResell!==false?'checked':''}> Approved for resellers</label><label class="chk"><input type="checkbox" name="forWholesale" ${p.forWholesale!==false?'checked':''}> Approved for wholesale</label></div>
+ <div class="card"><h3>Photos and video</h3>${S.assets?`<p class="tiny mute">Add one photo for each catalogue view. JPEG, PNG or WebP; MP4 for video.</p>${[...VIEWS,['video','Video']].map(([k,t])=>`<div class="row" style="align-items:center;border-bottom:1px solid var(--line);padding:8px 0"><div style="width:56px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;flex:none;background:var(--bg2);display:grid;place-items:center;font-size:12px">${k==='video'?(p.media?.video?.id?'▶':'—'):mediaHtml(p,k)}</div><label class="f" style="flex:1;margin:0">${t}${p.media?.[k]?.id?' <span class="h">uploaded</span>':''}<input type="file" name="m_${k}" accept="${k==='video'?'video/mp4,video/webm':'image/jpeg,image/png,image/webp'}"></label>${p.media?.[k]?.id?`<button type="button" class="btn sm d" data-act="rmmedia" data-id="${esc(p.id)}" data-v="${k}">Remove</button>`:''}</div>`).join('')}`:'<p class="note">Photo and video upload works for the owner and editors in the Claude app. Until photos are added, each view shows a sample illustration.</p>'}
+ <h3 style="margin-top:14px">Illustration colours</h3><p class="tiny mute">Used only for views without a photo.</p><div class="row">${['Body','Border','Pallu'].map((t,i)=>`<label class="f" style="width:90px">${t}<input type="color" name="c${i}" value="${esc((p.colors||[])[i]||'#7a1530')}" style="padding:2px"></label>`).join('')}</div></div></div>
+ <p class="bad small" id="peerr" role="alert"></p><div class="row"><button class="btn p">Save saree</button>${id!=='new'&&S.role==='admin'?`<button type="button" class="btn d" data-act="delprod" data-id="${esc(id)}">Delete saree</button>`:''}</div></form>`;
+}
+
+/* ---------- render ---------- */
+const route=()=>decodeURIComponent((location.hash||'#home').slice(1))||'home';
+const LIVE={catalogue:catList,orders:ordList};
+const FORMV=/^(checkout|edit-|setup|import|track|login|p-)/;
+function vLogin(){return `<div class="card" style="max-width:480px;margin:24px auto"><h1>Sign in to Svara</h1><p class="small mute">Owner, team and reselling partner access.</p><form id="login" novalidate>${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required autocomplete="current-password"')}<p class="bad small" id="loginerr" role="alert"></p><button class="btn p full">Sign in</button><button type="button" class="btn full" style="margin-top:8px" data-act="forgot">Forgot password?</button></form></div>`}
+function view(r){
+ if(r==='home')return vHome();
+ if(r==='catalogue')return vCatalogue();
+ if(r.startsWith('p-'))return vProduct(r.slice(2));
+ if(r==='checkout')return vCheckout();
+ if(r==='login')return vLogin();
+ if(r==='orders')return canSave()||isStaffRole()?vOrders():vTrack();
+ if(r.startsWith('o-'))return vOrder(r.slice(2));
+ if(r==='track')return isStaffRole()?vTrack():empty('Not available','Order tracking is available only to the owner and team.','<a class="btn" href="#home">Back to home</a>');
+ if(r==='info')return vInfo();
+ if(!isStaffRole())return empty('Not available','This page is for the shop team.','<a class="btn" href="#home">Home</a>');
+ if(r==='stock')return vStock();
+ if(r==='vendors')return vVendors();
+ if(r==='reports')return vReports();
+ if(r==='audit')return vAudit();
+ if(r==='setup')return vSetup();
+ if(r==='import')return vImport();
+ if(r==='more')return vMore();
+ if(r.startsWith('edit-'))return vEdit(r.slice(5));
+ return empty('Page not found','','<a class="btn" href="#home">Home</a>');
+}
+function draw(force){cancelAnimationFrame(draw.r);draw.r=requestAnimationFrame(()=>render(force))}
+function render(force){
+ chrome();
+ const r=route(),m=$('#main');
+ if(!force&&S.drawn===r){if(LIVE[r]){const l=$('#live');if(l){l.innerHTML=LIVE[r]();return}}if(FORMV.test(r)&&S.full)return}
+ const y=S.drawn===r?scrollY:0;
+ S.full=true;
+ try{m.innerHTML=view(r)}catch(e){console.error(e);m.innerHTML=`<p class="note bad">This page hit an error: ${esc(e.message)}. Go <a href="#home">home</a> and try again.</p>`}
+ S.drawn=r;if(force==='nav')scrollTo(0,0);else if(y)scrollTo(0,y);
+ if(r.startsWith('p-')){syncShare();const st=$('#strip');st&&st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);$$('.thumbs button').forEach((b,k)=>b.classList.toggle('on',k===i))},{passive:true})}
+ if(r==='checkout')syncCo();
+}
+addEventListener('hashchange',()=>{closeSheet();render('nav')});
+
+/* ---------- orders: write paths ---------- */
+const ymd=()=>{const d=new Date();return String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())};
+async function syncTrack(o){try{const d=o.disp||{};await put('track/'+o.no.toLowerCase(),{no:o.no,status:o.status,at:Date.now(),courier:d.courier||'',awb:d.awb||'',url:d.url||'',date:d.date||'',update:(d.updates||[]).slice(-1)[0]?.note||'',delivered:o.deliv?.date||'',sample:!!o.sample})}catch(e){console.warn('track',e)}}
+async function createOrder(o,src){
+ const no='SV'+ymd()+'-'+rid(4),id=no.toLowerCase(),at=Date.now();
+ const doc={no,mode:o.mode,src,createdBy:S.me.key,createdAt:at,by:o.by,cust:o.cust,items:o.items.map(({pid,code,name,qty,unit,sell})=>({pid,code,name,qty,unit,sell})),delivery:o.delivery,gstPct:num(set().gstPct),paym:o.paym,notes:o.notes||'',status:'new',hist:[{s:'new',at,by:S.me.key,note:src==='whatsapp'?'Added from a WhatsApp message':''}],pay:{entries:[],credit:null},reserved:false};
+ const saved=await put('orders/'+id,doc);await syncTrack(doc);
+ const t=tot(doc);await audit('order',no,`${no} created: ${o.mode==='wholesale'?'wholesale':'reseller'} order, ${t.units} pcs, ${inr(t.due)}`);
+ return saved?.id||id;
+}
+const getO=id=>S.d.orders.find(x=>x.id===id);
+async function saveOrder(o,patch,s,note){
+ const n={...o,...patch};delete n.id;
+ if(s&&s!==o.status){n.status=s;n.hist=[...(o.hist||[]),{s,at:Date.now(),by:S.me.key,note:note||''}]}
+ await put('orders/'+o.id,n);await syncTrack(n);
+ if(s&&s!==o.status)await audit('order',o.no,`${o.no}: ${lbl(o.status)} → ${lbl(s)}${note?' ('+note+')':''}`);
+ return {...n,id:o.id};
+}
+async function freshRows(pid){const q=await S.db.collection('stock').where('pid','==',pid).get();return q.docs.map(d=>({...d.data(),id:d.id}))}
+async function withLock(fn){
+ const L=S.db.doc('locks/stock');let a;try{a=await L.acquire({holder:S.me.key+'-'+rid(4),ttlMs:20000})}catch(e){a={acquired:true}}
+ if(!a.acquired)throw{message:'Someone else is updating stock right now. Try again in a few seconds.'};
+ return fn();
+}
+async function reserveStock(o){
+ return withLock(async()=>{
+  const taken={},rows={},items=[];
+  for(const it of o.items){
+   if(!rows[it.pid])rows[it.pid]=(await freshRows(it.pid)).sort((a,b)=>rowAv(b)-rowAv(a));
+   let need=it.qty;const alloc=[];
+   for(const r of rows[it.pid]){const free=rowAv(r)-(taken[r.id]||0);const q=Math.min(need,free);if(q>0){alloc.push({sid:r.id,q});taken[r.id]=(taken[r.id]||0)+q;need-=q}if(!need)break}
+   if(need>0){const have=rows[it.pid].reduce((a,r)=>a+rowAv(r),0);throw{short:true,message:`${it.name} (${it.code}): need ${it.qty}, only ${have} available`}}
+   items.push({...it,alloc});
+  }
+  for(const[sid,q]of Object.entries(taken)){const r=Object.values(rows).flat().find(x=>x.id===sid);await upd('stock/'+sid,{reserved:int(r.reserved)+q});await audit('stock',r.pid,`Reserved ${q} × ${P(r.pid)?.code||r.pid} at ${locName(r.loc)} for ${o.no}`)}
+  return items;
+ });
+}
+async function moveStock(o,kind){
+ for(const it of o.items)for(const a of it.alloc||[]){
+  const snap=await S.db.doc('stock/'+a.sid).get();if(!snap.exists)continue;const r=snap.data();
+  const ch=kind==='release'?{reserved:Math.max(0,int(r.reserved)-a.q)}:{reserved:Math.max(0,int(r.reserved)-a.q),onHand:Math.max(0,int(r.onHand)-a.q),sold:int(r.sold)+a.q};
+  await upd('stock/'+a.sid,ch);
+  await audit('stock',r.pid,`${kind==='release'?'Released':'Dispatched'} ${a.q} × ${P(r.pid)?.code||r.pid} at ${locName(r.loc)} (${o.no})`);
+ }
+}
+async function tryReserve(o,note){
+ try{const items=await reserveStock(o);return await saveOrder(o,{items,reserved:true,stockShort:''},'reserved',note)}
+ catch(e){if(e.short){await saveOrder(o,{stockShort:e.message});toast('Stock could not be reserved: '+e.message,true);return null}throw e}
+}
+function waSheet(o,k,extra){
+ const rc=$('#warcp')?.value||'by';const ph=rc==='cust'?o.cust?.phone:o.by?.phone;
+ sheet(`WhatsApp: ${TPLN[k]}`,`<p class="small mute">To ${esc(showPhone(ph))}. Edit if needed, then open WhatsApp and tap Send.</p><textarea id="watxt" style="min-height:200px">${esc(fillTpl(o,k,rc,extra))}</textarea><a class="btn wa full" id="walink" style="margin-top:10px" target="_blank" rel="noopener" href="${esc(wa(ph,fillTpl(o,k,rc,extra)))}">Open WhatsApp</a>`,{after:f=>{$('#watxt').addEventListener('input',e=>{$('#walink').href=wa(ph,e.target.value)})}});
+}
+function docSheet(o,kind){
+ const html=kind==='inv'?invoiceHtml(o):packHtml(o);
+ sheet(kind==='inv'?`Invoice ${o.invNo}`:`Packing list ${o.no}`,`${html}<div class="row" style="margin-top:10px">${S.dl?'<button type="button" class="btn p" data-act="dldoc">Download</button>':''}<button type="button" class="btn" data-act="copydoc">Copy text</button></div><p class="tiny mute">Printing is blocked inside this view: download the file and open it to print or share as PDF.</p>`);
+ S.doc={o,kind,html};
+}
+const courierList='<datalist id="couriers">'+['India Post (Speed Post)','DTDC','Delhivery','Blue Dart','Professional Couriers','ST Courier','XpressBees','Ecom Express','Shadowfax','Ekart','Shree Maruti Courier','Trackon','Self delivery'].map(c=>`<option value="${c}">`).join('')+'</datalist>';
+
+/* ---------- click actions ---------- */
+const ACT={
+ close:closeSheet,
+ ovx:(el,ev)=>{if(ev.target===el)closeSheet()},
+ mode:(el,ev)=>{S.mode=el.dataset.m;lsSet('mode',S.mode);resolveRole();if(el.tagName!=='A'){draw(true)}else if(route()==='catalogue'){ev.preventDefault();draw(true)}},
+ f:el=>{S.f[el.dataset.k]=el.dataset.v;draw(true)},
+ clearf:()=>{S.f.q='';S.f.cat='';S.f.av='';draw(true)},
+ ofilter:el=>{S.f.ost=el.dataset.f==='low'?S.f.ost:el.dataset.f},
+ thumb:el=>{const st=$('#strip');st.children[+el.dataset.i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},
+ qd:el=>{const i=$('#pq');i.value=Math.min(int(i.max)||1e9,Math.max(int(i.min)||1,int(i.value)+ +el.dataset.d))},
+ add:el=>{
+  const p=P(el.dataset.pid),q=int($('#pq').value),a=avail(p.id),mq=minQ(p,S.mode);
+  if(q<mq)return toast(`Minimum order is ${mq} pieces.`,true);if(q>a)return toast(`Only ${a} available.`,true);
+  if(S.cart.items.length&&S.cart.mode!==S.mode)return toast('Your open order is for '+(S.cart.mode==='wholesale'?'wholesale':'reselling')+'. Finish or clear it first.',true);
+  S.cart.mode=S.mode;const ex=S.cart.items.find(i=>i.pid===p.id);const sell=$('#sellp')?num($('#sellp').value):0;
+  if(ex){ex.qty=Math.min(a,int(ex.qty)+q);if(sell)ex.sell=sell}else S.cart.items.push({pid:p.id,qty:q,sell:sell||''});
+  lsSet('cart',S.cart);chrome();toast(`Added ${q} × ${p.name}.`);
+ },
+ copysh:()=>copyText($('#shtxt').value),
+ copy:el=>copyText(el.dataset.t),
+ dlimg:async el=>{const p=P(el.dataset.pid),m=p.media?.[el.dataset.v];if(!m)return;try{const r=await fetch(mediaUrl(m));if(!r.ok)throw 0;const b=await r.blob();const ext=(m.type||b.type||'').includes('png')?'png':(m.type||b.type||'').includes('webp')?'webp':(m.type||b.type||'').includes('video')?'mp4':'jpg';await S.dl.save({filename:`${p.code}-${el.dataset.v}.${ext}`,data:b});toast('Saved. Attach it in WhatsApp.')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app can\'t save files here. Open the page in a browser to download.':'Could not download this file.',true)}},
+ rmcart:el=>{S.cart.items.splice(+el.dataset.i,1);lsSet('cart',S.cart);draw(true)},
+ clearcart:()=>{closeSheet();S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);draw(true)},
+ sendwa:()=>{const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
+ sentwa:()=>{},
+ forgot:()=>sheet('Reset your password',`<p class="small">Enter your account email and we’ll send a secure password-reset link.</p>${fld('Email','email','malikrejoice87@gmail.com','type="email" required autocomplete="email"')}<p class="tiny mute">Check your inbox and spam folder. The link opens this app so you can choose a new password.</p>`,{submit:'Send reset link',onSubmit:async v=>{if(!v.email||!v.email.includes('@'))return 'Enter a valid email address.';await window.svaraSupabaseUser.resetPassword(v.email.trim());toast('Password reset link sent.');closeSheet()}}),
+ join:()=>sheet('Request a role',`<p class="small">The owner will see this and choose your role.</p>${fld('Your name','name','','required')}${fld('Mobile number','phone','','required inputmode="tel"')}<label class="f">I am<select name="req">${opt('staff','Shop staff')}${opt('reseller','A reseller')}${opt('wholesale','A wholesale buyer')}</select></label>`,{submit:'Send request',onSubmit:async v=>{if(!v.name)return 'Enter your name.';if(!phoneOk(v.phone))return 'Enter a 10-digit mobile number.';await put('members/'+S.me.key,{name:v.name,phone:normPhone(v.phone),req:v.req,role:v.req,status:'pending',at:Date.now()});toast('Request sent to the owner.')}}),
+ preview:el=>{S.preview=el.dataset.v||null;lsSet('preview',S.preview);resolveRole();location.hash='#home';draw(true)},
+ /* order actions */
+ paymodal:el=>{const o=getO(el.dataset.id),t=tot(o);sheet('Record a payment',`<p class="small">Balance due ${inr(t.bal)}${t.pend?`, ${inr(t.pend)} already waiting for verification`:''}.</p><div class="f2">${fld('Amount (₹)','amt',t.bal-t.pend>0?t.bal-t.pend:t.bal,'type="number" min="1" step="0.01" required')}<label class="f">Method<select name="method">${PAYM.map(x=>opt(x,x,o.paym&&PAYM.includes(o.paym)?o.paym:'UPI')).join('')}</select></label>${fld('Transaction reference / UTR','ref','','autocomplete="off"','required except cash')}${fld('Payment date','date',todayStr(),'type="date"')}</div>${S.assets?'<label class="f">Screenshot <span class="h">optional, for reference only</span><input type="file" name="proof" accept="image/*"></label>':''}${fld('Note','note','')}<p class="tiny mute">This records the payment as <b>not verified</b>. Someone with payment rights must check it in the bank or UPI account before the order counts as paid.</p>`,{submit:'Save payment',onSubmit:async v=>{
+  const amt=num(v.amt);if(amt<=0)return 'Enter the amount.';if(v.method!=='Cash'&&v.ref.length<6)return 'Enter the transaction reference (UTR), at least 6 characters.';
+  if(v.ref){const dup=S.d.orders.find(x=>(x.pay?.entries||[]).some(e=>e.ref&&e.ref.toLowerCase()===v.ref.toLowerCase()&&e.st!=='rejected'));if(dup)return `This reference is already recorded on order ${dup.no}. Check it before adding again.`}
+  let proof='';if(v.proof&&v.proof[0]){const up=await S.assets.upload(v.proof[0]);proof=up.id}
+  const e={id:rid(6),amt,method:v.method,ref:v.ref,date:v.date,proof,note:v.note,by:S.me.key,at:Date.now(),st:'unverified'};
+  const cur=getO(o.id);await saveOrder(cur,{pay:{...cur.pay,entries:[...(cur.pay?.entries||[]),e]}},cur.status==='new'?'pay_pending':null,'Payment recorded, waiting for verification');
+  await audit('payment',o.no,`${o.no}: payment ${inr(amt)} by ${v.method}, ref ${v.ref||'—'} recorded (not verified)`);toast('Payment saved as not verified.');
+ }})},
+ reqpay:async el=>{const o=getO(el.dataset.id);const n=await saveOrder(o,{},'pay_pending','Payment requested');waSheet(n,'payreq')},
+ verify:el=>{const o=getO(el.dataset.id),e=o.pay.entries.find(x=>x.id===el.dataset.e);sheet('Verify payment',`<p>${inr(e.amt)} by ${esc(e.method)}<br>Reference <b>${esc(e.ref||'—')}</b> · ${fmtD(e.date)}</p><label class="chk"><input type="checkbox" name="ok"> I checked this amount and reference in our bank / UPI account statement.</label><p class="tiny mute">A screenshot alone is not proof. Only verify after you see the money in your account.</p>`,{submit:'Mark verified',onSubmit:async v=>{
+  if(!v.ok)return 'Tick the box to confirm you checked the account.';
+  const cur=getO(o.id);const entries=cur.pay.entries.map(x=>x.id===e.id?{...x,st:'verified',vBy:S.me.key,vAt:Date.now()}:x);
+  let n={...cur,pay:{...cur.pay,entries}};const t=tot(n),full=t.bal<=0,pre=['new','pay_pending'].includes(cur.status);
+  n=await saveOrder(cur,{pay:n.pay},full&&pre?'paid':null,full?'Payment verified in full':'Part payment verified');
+  await audit('payment',o.no,`${o.no}: payment ${inr(e.amt)} ref ${e.ref||'—'} verified${full?' (paid in full)':`, balance ${inr(t.bal)}`}`);
+  if(full&&pre){const r=await tryReserve(n,'Reserved after payment');toast(r?'Payment verified and stock reserved.':'Payment verified. Stock could not be reserved.',!r)}else toast('Payment verified.');
+ }})},
+ reject:el=>{const o=getO(el.dataset.id),e=o.pay.entries.find(x=>x.id===el.dataset.e);sheet('Reject payment',`<p>${inr(e.amt)} · ref ${esc(e.ref||'—')}</p>${fld('Reason','why','','required','e.g. not found in account')}`,{submit:'Reject',onSubmit:async v=>{if(!v.why)return 'Enter a reason.';const cur=getO(o.id);await saveOrder(cur,{pay:{...cur.pay,entries:cur.pay.entries.map(x=>x.id===e.id?{...x,st:'rejected',vBy:S.me.key,vAt:Date.now(),note:v.why}:x)}});await audit('payment',o.no,`${o.no}: payment ${inr(e.amt)} ref ${e.ref||'—'} rejected: ${v.why}`)}})},
+ credit:el=>{const o=getO(el.dataset.id);sheet('Approve credit terms',`<p class="small">Stock will be reserved now and the balance of ${inr(tot(o).bal)} stays as payment due.</p>${fld('Payment due by','due','','type="date"')}${fld('Note','note','','required','terms agreed')}`,{submit:'Approve and reserve',onSubmit:async v=>{if(!v.note)return 'Add a note about the terms.';const cur=getO(o.id);const n=await saveOrder(cur,{pay:{...cur.pay,credit:{by:S.me.key,at:Date.now(),due:v.due,note:v.note}}});await audit('payment',o.no,`${o.no}: credit terms approved${v.due?' until '+fmtD(v.due):''}: ${v.note}`);const r=await tryReserve(n,'Reserved on credit terms');toast(r?'Credit approved and stock reserved.':'Credit approved. Stock could not be reserved.',!r)}})},
+ reserve:async el=>{const r=await tryReserve(getO(el.dataset.id),'Reserved');if(r)toast('Stock reserved.');draw(true)},
+ packing:async el=>{await saveOrder(getO(el.dataset.id),{},'packing');toast('Marked as packing.');draw(true)},
+ bill:async el=>{const o=getO(el.dataset.id);const d=new Date();const n=await saveOrder(o,{invNo:o.invNo||`INV/${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}/${o.no.replace(/^SV-?/,'')}`,invAt:o.invAt||Date.now()},'billed');draw(true);docSheet(n,'inv')},
+ dispatch:el=>{const o=getO(el.dataset.id);sheet('Dispatch order',`${courierList}<div class="f2"><label class="f">Courier<input name="courier" list="couriers" required></label>${fld('Tracking / AWB number','awb','','required autocomplete="off"')}${fld('Dispatch date','date',todayStr(),'type="date" required')}${fld('Shipping cost paid (₹)','charge','','type="number" min="0"')}</div>${fld('Tracking page link','url','','type="url" placeholder="https://"','optional')}<p class="tiny mute">Dispatching moves the reserved pieces out of stock and counts them as sold.</p>`,{submit:'Mark dispatched',onSubmit:async v=>{
+  if(!v.courier||!v.awb)return 'Enter the courier and tracking number from the courier receipt.';if(v.url&&!/^https:\/\//.test(v.url))return 'The tracking link must start with https://';
+  const cur=getO(o.id);if(!cur.reserved)return 'Stock is not reserved for this order yet.';await moveStock(cur,'dispatch');
+  const n=await saveOrder(cur,{disp:{courier:v.courier,awb:v.awb,date:v.date,charge:num(v.charge),url:v.url,updates:[]},reserved:false,dispatched:true},'dispatched',`${v.courier} ${v.awb}`);
+  setTimeout(()=>waSheet(n,'dispatch'),60);return false;
+ }})},
+ trackupd:el=>{const o=getO(el.dataset.id);sheet('Update tracking',`<p class="small">${esc(o.disp?.courier)} · ${esc(o.disp?.awb)}</p>${fld('Latest status from the courier','note','','required','copy it from the courier site; don\'t guess')}`,{submit:'Save update',onSubmit:async v=>{if(!v.note)return 'Enter the courier status.';const cur=getO(o.id);const n=await saveOrder(cur,{disp:{...cur.disp,updates:[...(cur.disp?.updates||[]),{at:Date.now(),note:v.note,by:S.me.key}]}},'in_transit',v.note);if(cur.status==='in_transit')await audit('order',o.no,`${o.no}: tracking update: ${v.note}`);setTimeout(()=>waSheet(n,'tracking'),60);return false}})},
+ deliver:el=>{const o=getO(el.dataset.id);sheet('Mark delivered',`${fld('Delivered on','date',todayStr(),'type="date" required')}<label class="f">How do you know?<select name="conf">${['Customer confirmed','Courier proof of delivery','Reseller confirmed','Buyer confirmed'].map(x=>opt(x,x)).join('')}</select></label>${fld('Note','note','')}`,{submit:'Mark delivered',onSubmit:async v=>{const cur=getO(o.id);const n=await saveOrder(cur,{deliv:{date:v.date,conf:v.conf,note:v.note,by:S.me.key}},'delivered',v.conf);setTimeout(()=>waSheet(n,'delivered'),60);return false}})},
+ issue:el=>{const o=getO(el.dataset.id);sheet('Return or issue',`<label class="f">Type<select name="type">${['Return requested','Returned to us','Damaged in transit','Wrong item sent','Not delivered / lost','Other'].map(x=>opt(x,x)).join('')}</select></label>${ta('What happened','note','')}<h3 style="margin-top:12px">Pieces received back</h3><p class="tiny mute">Leave 0 if nothing has come back yet.</p>${o.items.map((i,n)=>`<div class="f2"><label class="f">${esc(i.code)} back in good condition<input type="number" min="0" max="${i.qty}" name="g${n}" value="0"></label><label class="f">${esc(i.code)} back damaged<input type="number" min="0" max="${i.qty}" name="d${n}" value="0"></label></div>`).join('')}`,{submit:'Save',onSubmit:async v=>{
+  if(!v.note)return 'Describe what happened.';const cur=getO(o.id);const rs=[];
+  for(const[n,i]of cur.items.entries()){const g=int(v['g'+n]),d=int(v['d'+n]);if(g+d>i.qty)return `${i.code}: more pieces than were ordered.`;if(!g&&!d)continue;
+   const sid=(i.alloc||[])[0]?.sid||rowsFor(i.pid)[0]?.id;if(!sid)return `${i.code}: no stock row to return it to. Receive it from the Stock page instead.`;
+   const snap=await S.db.doc('stock/'+sid).get(),r=snap.data();await upd('stock/'+sid,{onHand:int(r.onHand)+g,damaged:int(r.damaged)+d,sold:Math.max(0,int(r.sold)-g-d)});
+   await audit('stock',i.pid,`Return on ${o.no}: ${g} good back to stock, ${d} damaged (${i.code} at ${locName(r.loc)})`);rs.push(`${i.code}: ${g} good, ${d} damaged`)}
+  await saveOrder(cur,{issue:{type:v.type,note:v.note,at:Date.now(),by:S.me.key,restock:rs.join('; ')}},'issue',v.type);
+ }})},
+ cancel:el=>{const o=getO(el.dataset.id);sheet('Cancel order',`<p class="small">${o.reserved?'Reserved stock will be released back to available.':''}${tot(o).paid?` ${inr(tot(o).paid)} was paid: arrange the refund separately and note it here.`:''}</p>${fld('Reason','why','','required')}`,{submit:'Cancel order',onSubmit:async v=>{if(!v.why)return 'Enter a reason.';const cur=getO(o.id);if(cur.reserved)await moveStock(cur,'release');await saveOrder(cur,{reserved:false},'cancelled',v.why)}})},
+ invoice:el=>docSheet(getO(el.dataset.id),'inv'),
+ packlist:el=>docSheet(getO(el.dataset.id),'pack'),
+ dldoc:async()=>{const{o,kind,html}=S.doc;const page=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${kind==='inv'?'Invoice '+esc(o.invNo):'Packing list '+esc(o.no)}</title><style>body{font:14px/1.5 sans-serif;max-width:760px;margin:20px auto;padding:0 12px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left}.num{text-align:right}.sum td{border:0}.ih{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:3px double #c9932b;padding-bottom:10px}.cr{width:54px;height:54px}.cr svg{width:100%;height:100%}.ttl{font-size:22px;color:#6b1430;font-family:Georgia,serif}.box{border:1px solid #e5d6cc;border-radius:8px;padding:8px 10px}thead th{background:#6b1430;color:#fff}.sign{display:flex;justify-content:space-between;margin-top:22px;font-size:12px;align-items:flex-end}</style></head><body>${html}</body></html>`;try{await S.dl.save({filename:(kind==='inv'?'Invoice-':'Packing-list-')+o.no+'.html',data:page});toast('Saved. Open it to print or save as PDF.')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app can\'t save files here. Open the page in a browser.':'Could not save the file.',true)}},
+ copydoc:()=>copyText($('#invdoc').innerText),
+ watpl:el=>waSheet(getO(el.dataset.id),el.dataset.k),
+ /* stock */
+ receive:el=>{
+  if(!S.d.locations.length)return sheet('Add a stock point first','<p>Stock is kept by stock point (shop, godown…). Add one on the Vendors page.</p><a class="btn p" href="#vendors">Go to vendors and stock points</a>');
+  sheet('Receive stock',`<label class="f">Saree<select name="pid">${S.d.products.map(p=>opt(p.id,`${p.code} ${p.name}`,el.dataset.pid)).join('')}</select></label><div class="f2"><label class="f">Stock point<select name="loc">${S.d.locations.map(l=>opt(l.id,l.name)).join('')}</select></label><label class="f">From vendor<select name="vid">${opt('none','— Not recorded')}${S.d.vendors.map(v=>opt(v.id,v.name)).join('')}</select></label>${fld('Pieces received','qty','','type="number" min="1" required inputmode="numeric"')}${S.realRole==='admin'?fld('Purchase cost per piece (₹)','cost','','type="number" min="0"','optional'):''}</div>${fld('Note','note','','','bill no., etc.')}`,{submit:'Add to stock',onSubmit:async v=>{
+   const q=int(v.qty);if(!q)return 'Enter how many pieces arrived.';const sid=`${v.pid}~${v.loc}~${v.vid}`;const snap=await S.db.doc('stock/'+sid).get();
+   if(snap.exists){const r=snap.data();await upd('stock/'+sid,{onHand:int(r.onHand)+q,received:int(r.received)+q})}else await put('stock/'+sid,{pid:v.pid,loc:v.loc,vid:v.vid,onHand:q,reserved:0,sold:0,damaged:0,received:q});
+   await audit('stock',v.pid,`Received ${q} × ${P(v.pid)?.code} at ${locName(v.loc)}${v.vid!=='none'?' from '+venName(v.vid):''}${v.note?' ('+v.note+')':''}`);
+   if(v.cost&&v.vid!=='none'){const kid=`${v.pid}~${v.vid}`,ex=S.d.supplies.find(x=>x.id===kid);const{id:_i,...exr}=ex||{pid:v.pid,vid:v.vid,rate:0,vqty:0};await put('supplies/'+kid,{...exr,cost:num(v.cost)});if(!ex||num(ex.cost)!==num(v.cost))await audit('price',v.pid,`Purchase cost of ${P(v.pid)?.code} from ${venName(v.vid)}: ${ex?inr(ex.cost)+' → ':''}${inr(v.cost)}`)}
+   toast(`${q} pieces added.`);
+  }})},
+ adjust:()=>{
+  if(!S.d.stock.length)return toast('No stock recorded yet. Receive stock first.',true);
+  sheet('Adjust stock',`<label class="f">Stock row<select name="sid">${S.d.stock.map(r=>opt(r.id,`${P(r.pid)?.code||r.pid} · ${locName(r.loc)} · ${rowAv(r)} available`)).join('')}</select></label><label class="f">Change<select name="kind">${opt('dmg','Mark pieces damaged')}${opt('minus','Remove pieces (count correction)')}${opt('plus','Add pieces (count correction)')}</select></label>${fld('Pieces','qty','','type="number" min="1" required inputmode="numeric"')}${fld('Reason','why','','required','e.g. stock count on 10 Dec')}`,{submit:'Save change',onSubmit:async v=>{
+   const q=int(v.qty);if(!q)return 'Enter the number of pieces.';if(!v.why)return 'Enter a reason. It is kept in the history.';
+   const snap=await S.db.doc('stock/'+v.sid).get(),r=snap.data(),av=int(r.onHand)-int(r.reserved);
+   if(v.kind!=='plus'&&q>av)return `Only ${av} unreserved pieces here. Reserved pieces belong to orders.`;
+   const ch=v.kind==='plus'?{onHand:int(r.onHand)+q}:v.kind==='minus'?{onHand:int(r.onHand)-q}:{onHand:int(r.onHand)-q,damaged:int(r.damaged)+q};
+   await upd('stock/'+v.sid,ch);await audit('stock',r.pid,`${v.kind==='plus'?'Added':v.kind==='minus'?'Removed':'Marked damaged'} ${q} × ${P(r.pid)?.code} at ${locName(r.loc)}: ${v.why}`);
+  }})},
+ /* vendors */
+ vendor:el=>{const v0=S.d.vendors.find(x=>x.id===el.dataset.id)||{};sheet(v0.id?'Edit vendor':'Add vendor',`${fld('Vendor / weaver name','name',v0.name,'required')}<div class="f2">${fld('Contact person','person',v0.person)}${fld('Phone','phone',v0.phone,'inputmode="tel"')}${fld('Town / city','city',v0.city)}${fld('GSTIN','gstin',v0.gstin,'maxlength="15"','optional')}</div>${ta('Address / notes','note',v0.note)}`,{onSubmit:async v=>{if(!v.name)return 'Enter the vendor name.';if(v.phone&&!phoneOk(v.phone))return 'Phone should be a 10-digit mobile number.';const id=v0.id||'v-'+rid(6).toLowerCase();const{id:_x,...rest}=v0;await put('vendors/'+id,{...rest,...v,phone:normPhone(v.phone),gstin:v.gstin.toUpperCase()});await audit('setup',id,`Vendor ${v.name} ${v0.id?'updated':'added'}`)}})},
+ supply:el=>{const x0=S.d.supplies.find(x=>x.id===el.dataset.id)||{vid:el.dataset.vid};sheet('Vendor saree and rates',`<label class="f">Saree<select name="pid" ${x0.id?'disabled':''}>${S.d.products.map(p=>opt(p.id,`${p.code} ${p.name}`,x0.pid)).join('')}</select></label><div class="f2">${fld('Purchase cost (₹)','cost',x0.cost,'type="number" min="0" required')}${fld('Vendor wholesale rate (₹)','rate',x0.rate,'type="number" min="0"')}${fld('Qty available at vendor','vqty',x0.vqty,'type="number" min="0"')}</div>`,{onSubmit:async v=>{const pid=x0.pid||v.pid,id=`${pid}~${x0.vid}`;const{id:_x,...rest}=x0;await put('supplies/'+id,{...rest,pid,vid:x0.vid,cost:num(v.cost),rate:num(v.rate),vqty:int(v.vqty)});if(num(x0.cost)!==num(v.cost)||num(x0.rate)!==num(v.rate))await audit('price',pid,`${P(pid)?.code} from ${venName(x0.vid)}: cost ${x0.id?inr(x0.cost)+' → ':''}${inr(v.cost)}, vendor rate ${x0.id?inr(x0.rate)+' → ':''}${inr(v.rate)}`)}})},
+ loc:el=>{const l0=S.d.locations.find(x=>x.id===el.dataset.id)||{};sheet(l0.id?'Edit stock point':'Add stock point',`${fld('Name','name',l0.name,'required','e.g. Main shop, Godown')}${ta('Address','address',l0.address)}`,{onSubmit:async v=>{if(!v.name)return 'Enter a name.';const id=l0.id||'l-'+rid(5).toLowerCase();const{id:_x,...rest}=l0;await put('locations/'+id,{...rest,...v});await audit('setup',id,`Stock point ${v.name} ${l0.id?'updated':'added'}`)}})},
+ /* setup */
+ rmmember:el=>sheet('Remove team member','<p>They will lose their role in the app. To fully remove their access, also remove them in Claude\'s Share menu.</p>',{submit:'Remove',onSubmit:async()=>{await S.db.doc('members/'+el.dataset.id).delete();await audit('setup','',`Team member removed`)}}),
+ tplreset:()=>{for(const k of Object.keys(TPL))$(`[name=t_${k}]`).value=TPL[k]},
+ clearsample:()=>sheet('Remove all sample data','<p>This deletes every product, vendor, stock point, stock row and order marked Sample, and their history. Your own data stays.</p>',{submit:'Remove sample data',onSubmit:async()=>{
+  let n=0;for(const c of ['orders','track','stock','supplies','products','vendors','locations','audit']){const q=await S.db.collection(c).where('sample','==',true).get();for(const d of q.docs){await S.db.doc(c+'/'+d.id).delete();n++}}
+  if(set().sample)await upd('settings/business',{sample:false});await audit('setup','',`Removed ${n} sample records`);toast(`Removed ${n} sample records.`)}}),
+ delprod:el=>{const p=P(el.dataset.id);sheet('Delete saree',`<p>Delete ${esc(p.code)} ${esc(p.name)}? Past orders keep their details. ${avail(p.id)?'<b>It still has stock recorded.</b> Consider hiding it from the catalogue instead.':''}</p>`,{submit:'Delete',onSubmit:async()=>{await S.db.doc('products/'+p.id).delete();await audit('product',p.code,`Deleted ${p.code} ${p.name}`);location.hash='#catalogue'}})},
+ rmmedia:async el=>{const p=P(el.dataset.id);const media={...(p.media||{})};delete media[el.dataset.v];const{id,...rest}=p;await put('products/'+p.id,{...rest,media});await audit('product',p.code,`Removed ${el.dataset.v} media of ${p.code}`);draw(true)},
+};
+document.addEventListener('click',async ev=>{
+ const el=ev.target.closest('[data-act]');if(!el)return;const f=ACT[el.dataset.act];if(!f)return;
+ if(el.tagName==='BUTTON'&&el.type!=='submit')ev.preventDefault();
+ if(el.dataset.act!=='ovx'&&el.dataset.act!=='mode'&&el.tagName==='BUTTON'){if(el.dataset.busy)return;el.dataset.busy=1}
+ try{await f(el,ev)}catch(e){console.error(e);toast(errMsg(e),true)}finally{delete el.dataset.busy}
+});
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(t.dataset.filter){S.f[t.dataset.filter]=t.value;const l=$('#live');if(l)l.innerHTML=LIVE[route()]?.()||''}
+ if(t.dataset.share)syncShare();
+ if(t.id==='mpct')lsSet('marginPct',num(t.value));
+ if(t.closest('#co')){if(t.dataset.ci!=null){const it=S.cart.items[+t.dataset.ci];if(it){it[t.dataset.ck]=t.dataset.ck==='qty'?int(t.value):t.value;lsSet('cart',S.cart);chrome()}}syncCo()}
+});
+document.addEventListener('change',ev=>{if(ev.target.closest('#co'))syncCo()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#ovl').innerHTML)closeSheet();const st=$('#strip');if(st&&route().startsWith('p-')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)&&(ev.key==='ArrowRight'||ev.key==='ArrowLeft')){st.scrollBy({left:(ev.key==='ArrowRight'?1:-1)*st.clientWidth,behavior:'smooth'})}});
+
+/* ---------- form submits ---------- */
+document.addEventListener('submit',async ev=>{
+ const f=ev.target;if(f.closest('#ovl'))return;ev.preventDefault();
+ const btn=f.querySelector('button:not([type=button])');if(btn){if(btn.disabled)return;btn.disabled=true}
+ try{
+  if(f.id==='login'){const email=f.elements.email.value.trim(),password=f.elements.password.value;if(!email||!password){$('#loginerr').textContent='Enter your email and password.';return}await window.svaraSupabaseUser.signIn(email,password);S.authenticated=true;toast('Signed in.');location.hash='#home';location.reload()}
+  else if(f.id==='co'){const o=readCo(),e=validateCo(o);if(e){$('#coerr').textContent=e;return}$('#coerr').textContent='';lsSet('me',{...o.by,state:o.cust.state});const id=await createOrder(o,'app');S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);toast('Order placed.');location.hash='#o-'+id}
+  else if(f.id==='trk'){const no=f.elements.no.value.trim().toLowerCase();S.f.trk=no.toUpperCase();if(!no)return;if(!S.db){$('#trkout').innerHTML='<p class="note bad">Can\'t reach the shop data right now.</p>';return}$('#trkout').innerHTML='<div class="sk" style="height:120px"></div>';const s=await S.db.doc('track/'+no).get();$('#trkout').innerHTML=trackHtml(s.exists?s.data():null)}
+  else if(f.id==='imp'){
+   const m=f.elements.t.value.match(/SVORDER:([A-Za-z0-9_-]+)/);if(!m){$('#imperr').textContent='No order code found. The message needs the line starting with SVORDER:';return}
+   let d;try{d=dec(m[1])}catch{$('#imperr').textContent='The order code is damaged. Ask the sender to resend the message.';return}
+   const missing=d.it.filter(x=>!P(x[0]));if(missing.length){$('#imperr').textContent='Some sarees in this order are no longer in the catalogue.';return}
+   S.mode=d.m==='wholesale'?'wholesale':'resell';lsSet('mode',S.mode);
+   const o={mode:S.mode,by:d.by||{},cust:d.c||{},items:d.it.map(([pid,qty,sell])=>{const p=P(pid);return{pid,code:p.code,name:p.name,qty:int(qty),unit:priceFor(p,S.mode),sell:num(sell)||priceFor(p,'resell')}}),delivery:num(d.d),paym:d.pm||'UPI',notes:d.n||'',ok:true};
+   const er=validateCo(o);
+   $('#impout').innerHTML=`<div class="card" style="margin-top:12px"><h3>Check this order</h3><p class="small">${esc(o.by.name)} · ${esc(showPhone(o.by.phone))}<br>Deliver to ${esc(o.cust.name)}, ${esc(addr(o.cust))}</p>${sumHtml(o)}<p class="tiny mute">Prices are today's catalogue prices for this mode.</p>${er?`<p class="note bad">${esc(er)}</p>`:''}<button class="btn p" data-act="doimport" ${er?'disabled':''}>Create order</button></div>`;
+   ACT.doimport=async()=>{const id=await createOrder(o,'whatsapp');toast('Order added.');location.hash='#o-'+id};
+  }
+  else if(f.id==='setb'){
+   const g=n=>(f.elements[n]?.value||'').trim();
+   if(!g('name'))throw{message:'Enter the business name.'};for(const k of ['phone','whatsapp'])if(g(k)&&!phoneOk(g(k)))throw{message:`${k==='phone'?'Phone':'WhatsApp number'} should be a 10-digit mobile number.`};
+   if(g('upi')&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(g('upi')))throw{message:'UPI ID looks wrong. It should look like name@bank.'};
+   let logoId=set().logoId||'';const lf=f.elements.logo?.files?.[0];if(lf){const up=await S.assets.upload(lf);logoId=up.id}
+   const n={...set(),name:g('name'),phone:normPhone(g('phone')),whatsapp:normPhone(g('whatsapp')),email:g('email'),gstin:g('gstin').toUpperCase(),gstPct:num(g('gstPct')),address:g('address'),returns:g('returns'),upi:g('upi'),logoId,delivery:{resellFlat:num(g('resellFlat')),resellFreeAbove:num(g('resellFreeAbove')),wholeFlat:num(g('wholeFlat')),note:g('dnote')},sample:false};
+   await put('settings/business',n);await audit('setup','',`Business details updated`);$('#setmsg').textContent='Saved.';S.full=false;draw(true);toast('Business details saved.');
+  }
+  else if(f.id==='tplf'){const tpl={};for(const k of Object.keys(TPL))tpl[k]=f.elements['t_'+k].value;await put('settings/business',{...set(),tpl});await audit('setup','','WhatsApp templates updated');toast('Templates saved.')}
+  else if(f.classList.contains('mem')){
+   const id=f.dataset.id,m=S.d.members.find(x=>x.id===id),role=f.elements.role.value,perms=$$('[name=perms]',f).filter(x=>x.checked).map(x=>x.value);
+   const{id:_x,...rest}=m;await put('members/'+id,{...rest,role,perms:role==='staff'?perms:[],status:'active',by:S.me.key});await audit('setup','',`${m.name||'Team member'} set as ${role}${role==='staff'?' ('+perms.join(', ')+')':''}`);toast('Saved.');
+  }
+  else if(f.id==='pe'){
+   const id0=f.dataset.id,g=n=>(f.elements[n]?.value||'').trim(),old=id0==='new'?null:P(id0);
+   const code=g('code').toUpperCase();if(!code||!g('pname'))throw{message:'Enter the product code and name.'};
+   const id=old?old.id:crypto.randomUUID();
+   if(!old&&P(id))throw{message:'That product code is already used.'};
+   if(num(g('resell'))<=0||num(g('whole'))<=0)throw{message:'Enter both the reseller price and the wholesale rate.'};
+   const media={...(old?.media||{})};
+   if(S.assets)for(const[k]of[...VIEWS,['video']]){const fl=f.elements['m_'+k]?.files?.[0];if(fl){$('#peerr').textContent=`Uploading ${k}…`;const up=await S.assets.upload(fl);media[k]={id:up.id,type:up.contentType}}}
+   $('#peerr').textContent='';
+   const{id:_x,...rest}=old||{};
+   const n={...rest,code,name:g('pname'),cat:g('cat'),fabric:g('fabric'),design:g('design'),colour:g('colour'),len:g('len'),blouse:g('blouse'),desc:g('desc'),resell:num(g('resell')),whole:num(g('whole')),moq:Math.max(1,int(g('moq'))),suggest:num(g('suggest')),low:int(g('low')),active:f.elements.active.checked,forResell:f.elements.forResell.checked,forWholesale:f.elements.forWholesale.checked,colors:[g('c0'),g('c1'),g('c2')],media,updatedAt:Date.now()};
+   await put('products/'+id,n);
+   await audit('product',code,`${old?'Updated':'Added'} ${code} ${n.name}`);
+   if(old){const ch=[['resell','Reseller price'],['whole','Wholesale rate'],['moq','Wholesale minimum'],['suggest','Suggested price']].filter(([k])=>num(old[k])!==num(n[k])).map(([k,t])=>`${t} ${k==='moq'?old[k]:inr(old[k])} → ${k==='moq'?n[k]:inr(n[k])}`);if(ch.length)await audit('price',code,`${code}: ${ch.join('; ')}`)}
+   else await audit('price',code,`${code}: reseller ${inr(n.resell)}, wholesale ${inr(n.whole)} (min ${n.moq})`);
+   toast('Saved.');location.hash='#p-'+id;
+  }
+ }catch(e){console.error(e);const box=f.querySelector('[role=alert],[role=status]');if(box)box.textContent=errMsg(e);toast(errMsg(e),true)}
+ finally{if(btn)btn.disabled=false}
+});
+
+
+/* ---------- Google Sheet backup ---------- */
+const SHEET_TABS=['Summary','Products','Stock','Orders','Order items','Payments','Vendors','Change history'];
+const sheetIdOf=v=>{const m=String(v||'').match(/\/d\/([A-Za-z0-9_-]{20,})/);return m?m[1]:/^[A-Za-z0-9_-]{20,}$/.test(String(v||'').trim())?String(v).trim():''};
+const cellS=v=>{if(v==null)return '';if(typeof v==='number'||typeof v==='boolean')return v;const s=String(v);return /^[=+\-@]/.test(s)?' '+s:s};
+function sheetData(){
+ const D=S.d,dt=ts=>ts?new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'',yn=b=>b?'Yes':'No';
+ const O=D.orders.slice().sort((a,b)=>a.createdAt-b.createdAt);
+ const tabs={};
+ tabs['Products']=[['Code','Name','Type','Fabric','Design','Colour','Reseller price (₹)','Wholesale rate (₹)','Wholesale min qty','Suggested price (₹)','Available','Reserved','Low-stock alert at','In catalogue','For resellers','For wholesale','Sample']].concat(D.products.map(p=>[p.code,p.name,p.cat,p.fabric,p.design,p.colour,num(p.resell),num(p.whole),int(p.moq),num(p.suggest),avail(p.id),rowsFor(p.id).reduce((a,r)=>a+int(r.reserved),0),lowAt(p),yn(p.active!==false),yn(p.forResell!==false),yn(p.forWholesale!==false),yn(p.sample)]));
+ tabs['Stock']=[['Code','Saree','Stock point','Vendor','On hand','Reserved','Available','Sold','Damaged','Total received','Sample']].concat(D.stock.map(r=>[P(r.pid)?.code||r.pid,P(r.pid)?.name||'',locName(r.loc),r.vid==='none'?'':venName(r.vid),int(r.onHand),int(r.reserved),rowAv(r),int(r.sold),int(r.damaged),int(r.received),yn(r.sample)]));
+ tabs['Orders']=[['Order no','Placed on','Mode','Status','Ordered by','Phone','Business','GSTIN','Deliver to','Receiver phone','Address','City','State','PIN','Pieces','Shop total (₹)','GST (₹)','Delivery (₹)','Total payable (₹)','Verified paid (₹)','Balance due (₹)','Reseller selling total (₹)','Reseller margin (₹)','Payment method','Credit terms','Courier','Tracking no','Dispatch date','Delivered on','Invoice no','Notes','Sample']].concat(O.map(o=>{const t=tot(o),c=o.cust||{},b=o.by||{};return [o.no,dt(o.createdAt),o.mode==='wholesale'?'Wholesale':'Reselling',lbl(o.status),b.name,showPhone(b.phone),b.biz,b.gst,c.name,showPhone(c.phone),[c.l1,c.l2,c.lm].filter(Boolean).join(', '),c.city,c.state,c.pin?'PIN '+c.pin:'',t.units,t.base,t.gst,t.del,t.due,t.paid,t.bal,o.mode==='resell'?t.sell:'',o.mode==='resell'?t.margin:'',o.paym,o.pay?.credit?('Approved'+(o.pay.credit.due?' till '+o.pay.credit.due:'')):'',o.disp?.courier||'',o.disp?.awb||'',o.disp?.date||'',o.deliv?.date||'',o.invNo||'',o.notes||'',yn(o.sample)]}));
+ tabs['Order items']=[['Order no','Placed on','Mode','Status','Code','Saree','Qty','Price (₹)','Reseller selling price (₹)','Line total (₹)']].concat(O.flatMap(o=>o.items.map(i=>[o.no,dt(o.createdAt),o.mode==='wholesale'?'Wholesale':'Reselling',lbl(o.status),i.code,i.name,int(i.qty),num(i.unit),o.mode==='resell'?num(i.sell):'',num(i.unit)*int(i.qty)])));
+ tabs['Payments']=[['Order no','Amount (₹)','Method','Reference / UTR','Payment date','Status','Recorded by','Recorded at','Checked by','Checked at','Note']].concat(O.flatMap(o=>(o.pay?.entries||[]).map(e=>[o.no,num(e.amt),e.method,e.ref,e.date,{verified:'Verified',rejected:'Rejected'}[e.st]||'Not verified',who(e.by),dt(e.at),e.vBy?who(e.vBy):'',dt(e.vAt),e.note||''])));
+ tabs['Vendors']=[['Vendor','Contact person','Phone','City','GSTIN','Saree code','Saree','Purchase cost (₹)','Vendor rate (₹)','Qty at vendor','Pcs in your stock']].concat(D.vendors.flatMap(v=>{const sp=D.supplies.filter(x=>x.vid===v.id),base=[v.name,v.person||'',showPhone(v.phone),v.city||'',v.gstin||''];return sp.length?sp.map(x=>[...base,P(x.pid)?.code||'',P(x.pid)?.name||'',num(x.cost),num(x.rate),int(x.vqty),D.stock.filter(r=>r.vid===v.id&&r.pid===x.pid).reduce((a,r)=>a+rowAv(r),0)]):[[...base,'','','','','','']]}));
+ tabs['Change history']=[['When','Type','What changed','By']].concat(D.audit.map(a=>[dt(a.at),{stock:'Stock',price:'Price',payment:'Payment',order:'Order',setup:'Setup',product:'Product'}[a.kind]||a.kind,a.msg,who(a.by)]));
+ const live=O.filter(o=>o.status!=='cancelled');
+ tabs['Summary']=[['Svara Reselling: app data',''],['Business',shopName()],['Last saved from app',dt(Date.now())],['',''],['Sarees in catalogue',D.products.length],['Pieces available',D.stock.reduce((a,r)=>a+rowAv(r),0)],['Pieces reserved',D.stock.reduce((a,r)=>a+int(r.reserved),0)],['Orders (all)',O.length],['Reselling sales (₹, shop price)',live.filter(o=>o.mode==='resell').reduce((a,o)=>a+tot(o).base,0)],['Wholesale sales (₹)',live.filter(o=>o.mode==='wholesale').reduce((a,o)=>a+tot(o).base,0)],['Payments due (₹)',live.reduce((a,o)=>a+tot(o).bal,0)],['',''],['Note','Each save replaces these tabs with the app\'s current data. The app is the main record; edits made here are not read back into the app. Change history holds the latest 300 changes.']];
+ for(const k in tabs)tabs[k]=tabs[k].map(r=>r.map(cellS));
+ return tabs;
+}
+async function saveToSheet(btn){
+ const id=sheetIdOf(set().sheetId),msg=$('#gsmsg');
+ if(!id){msg.textContent='Paste the Google Sheet link first and save it.';return}
+ const mcp=await (window.claude?.use?claude.use('mcp').catch(()=>null):null);
+ if(!mcp){msg.textContent='Google Sheets can only be reached when you open the app in Claude as the owner.';return}
+ btn.disabled=true;
+ try{
+  const tabs=sheetData();
+  msg.textContent='Clearing old data…';
+  await mcp.callTool('Google Sheets','batch_clear_values',{spreadsheetId:id,ranges:SHEET_TABS.map(t=>`'${t}'!A1:AH5000`)});
+  let n=0;for(const t of SHEET_TABS){msg.textContent=`Saving ${t}… (${++n} of ${SHEET_TABS.length})`;await mcp.callTool('Google Sheets','update_values',{spreadsheetId:id,range:`'${t}'!A1`,values:tabs[t]})}
+  await put('settings/business',{...set(),sheetSavedAt:Date.now()});
+  msg.textContent='';toast('Saved to Google Sheet.');draw(true);
+ }catch(e){
+  console.error(e);
+  msg.textContent={needs_reauth:'Your Google Sheets connection has expired. Reconnect Google Sheets in Claude Settings → Connectors, then try again.',server_not_connected:'Google Sheets is not connected. Add it in Claude Settings → Connectors.',approval_required:'Saving needs your approval. Press the button again and choose Allow.',not_in_manifest:'Google Sheets was not allowed for this app. Press the button again and allow it.',blocked_by_policy:'Google Sheets is not available to this app.',tool_error:'Google Sheets refused the save: '+(e.message||'check that the sheet still has its tabs (Summary, Products, Stock, Orders, Order items, Payments, Vendors, Change history).'),server_unavailable:'Google Sheets did not answer. Part of the data may have been saved. Try again in a minute.'}[e?.code]||('Could not save: '+(e?.message||'unknown error'));
+ }finally{btn.disabled=false}
+}
+ACT.gsave=el=>saveToSheet(el);
+ACT.gslink=()=>{const v=$('#gsid').value.trim(),id=sheetIdOf(v);if(!id){$('#gsmsg').textContent='That doesn\'t look like a Google Sheet link.';return}return put('settings/business',{...set(),sheetId:id}).then(()=>{toast('Sheet link saved.');draw(true)})};
+function sheetCard(){
+ const s=set(),id=sheetIdOf(s.sheetId);
+ return `<h2 style="margin-top:22px">Google Sheet backup</h2><div class="card"><p class="small">Copies all products, stock, orders, order items, payments, vendors and the change history into your Google Sheet, one tab each, so you can check and keep them for the future.</p>
+ ${id?`<p class="small"><a href="https://docs.google.com/spreadsheets/d/${esc(id)}/edit" target="_blank" rel="noopener">Open the Google Sheet</a>${s.sheetSavedAt?` · last saved ${esc(fmtDT(s.sheetSavedAt))}`:' · not saved yet'}</p>`:''}
+ <label class="f">Google Sheet link<input id="gsid" value="${id?esc('https://docs.google.com/spreadsheets/d/'+id+'/edit'):''}" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></label>
+ <div class="row" style="margin-top:10px"><button class="btn" data-act="gslink">Save link</button><button class="btn p" data-act="gsave" ${id?'':'disabled'}>Save all data to Google Sheet now</button></div>
+ <p class="small" id="gsmsg" role="status"></p><p class="tiny mute">Works when you, the owner, open the app in Claude with Google Sheets connected. The first time, Claude asks you to allow it. Each save replaces the tabs with the latest data; the app stays the main record.</p></div>`;
+}
+
+/* ---------- role ---------- */
+function resolveRole(){
+ const m=S.me;let r='visitor',perms=[];S.pending=false;
+ if(m.owner)r='admin';
+ else if(m.edit){const rec=S.d.members.find(x=>x.id===m.key);if(rec&&rec.status==='active'){r=rec.role;perms=rec.perms||[]}else S.pending=!!S.ready.members}
+ S.realRole=r;
+ if(r==='admin'&&S.preview){r=S.preview;perms=r==='staff'?STAFF_DEFAULT:[]}
+ if(r==='reseller')S.mode='resell';else if(r==='wholesale')S.mode='wholesale';
+ if(r==='visitor')r=S.mode==='wholesale'?'wholesale':'reseller';
+ S.role=r;S.perms=perms;
+}
+let nameQ=new Set();
+async function fetchNames(){
+ if(!S.user)return;const ids=new Set();for(const a of S.d.audit)a.by&&ids.add(a.by);for(const o of S.d.orders)o.createdBy&&ids.add(o.createdBy);for(const m of S.d.members)ids.add(m.id);
+ const need=[...ids].filter(i=>!(i in S.names)&&!nameQ.has(i));if(!need.length)return;need.forEach(i=>nameQ.add(i));
+ try{const ps=await S.user.profiles(need);let ch=false;for(const i of need){S.names[i]=ps[i]?.name||'';if(S.names[i])ch=true}if(ch)draw()}catch{}
+}
+function afterData(){
+ resolveRole();fetchNames();
+ if(S.me.owner&&S.ready.settings&&S.d.settings&&S.d.settings.ownerKey!==S.me.key&&!afterData.ok){afterData.ok=1;upd('settings/business',{ownerKey:S.me.key}).catch(()=>{})}
+}
+
+/* ---------- start ---------- */
+function sub(name,ref,isDoc){
+ const t=setTimeout(()=>{if(!S.ready[name]){S.slow=true;draw()}},10000);
+ ref.onSnapshot(snap=>{
+  S.d[name]=isDoc?(snap.exists?{...snap.data()}:null):snap.docs.map(x=>({...x.data(),id:x.id}));
+  if(!snap.metadata.fromCache){S.ready[name]=true;clearTimeout(t)}
+  afterData();draw();
+ },e=>{console.warn(name,e);S.err[name]=e.code;S.ready[name]=true;clearTimeout(t);draw()});
+}
+(async()=>{
+ render(true);
+ const use=n=>window.claude&&typeof claude.use==='function'?claude.use(n).catch(()=>null):Promise.resolve(null);
+ const[db,user,dl,assets]=await Promise.all(['db','user','downloads','assets'].map(use));
+ S.db=db||window.svaraSupabaseDb;S.user=user||window.svaraSupabaseUser;S.dl=dl;S.assets=assets||window.svaraSupabaseAssets;S.dbState=S.db?'ok':'none';
+ if(window.svaraSupabaseUser)S.authenticated=!!(await window.svaraSupabaseUser.session());
+ if(user){const[o,e,w,id]=await Promise.all([user.isOwner(),user.canEdit(),user.can('data.write'),user.id()]);S.me.owner=!!o;S.me.edit=!!e;S.me.write=w;S.me.key=id}
+ if(!S.me.key){S.me.key=lsGet('lkey',null);if(!S.me.key){S.me.key='g-'+rid(12);lsSet('lkey',S.me.key)}}
+ resolveRole();
+ if(!db){Object.keys(S.d).forEach(k=>S.ready[k]=true);render(true);return}
+ sub('settings',db.doc('settings/business'),true);
+ sub('products',db.collection('products'));
+ sub('stock',db.collection('stock'));
+ sub('locations',db.collection('locations'));
+ if(S.me.edit){
+  sub('orders',db.collection('orders'));sub('members',db.collection('members'));sub('vendors',db.collection('vendors'));sub('supplies',db.collection('supplies'));
+  sub('audit',db.collection('audit').orderBy('at','desc').limit(300));
+ }else for(const k of ['orders','members','vendors','supplies','audit'])S.ready[k]=true;
+ render(true);
+})();
+}
+</script>
+</body>
+</html>
