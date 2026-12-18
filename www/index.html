@@ -815,6 +815,7 @@ function view(r){
  if(r.startsWith('p-'))return vProduct(r.slice(2));
  if(r==='checkout')return vCheckout();
  if(r==='login')return vLogin();
+ if(r==='reset')return vReset();
  if(r==='orders')return canSave()||isStaffRole()?vOrders():vTrack();
  if(r.startsWith('o-'))return vOrder(r.slice(2));
  if(r==='track')return isStaffRole()?vTrack():empty('Not available','Order tracking is available only to the owner and team.','<a class="btn" href="#home">Back to home</a>');
