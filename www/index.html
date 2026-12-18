@@ -314,7 +314,7 @@ const TPLN={confirm:'Order confirmation',payreq:'Payment request',paid:'Payment 
 
 /* ---------- state ---------- */
 const S={db:null,user:null,dl:null,assets:null,dbState:'wait',
- me:{key:null,owner:false,edit:false,write:null},
+ me:{key:null,owner:false,edit:false,write:null,profileRole:''},
  realRole:'visitor',role:'reseller',perms:[],pending:false,preview:lsGet('preview',null),recovery:false,accessChoice:'',
  mode:lsGet('mode','resell'),names:{},
  d:{settings:null,products:[],stock:[],locations:[],vendors:[],supplies:[],orders:[],members:[],audit:[]},
@@ -932,7 +932,7 @@ const ACT={
  clearcart:()=>{closeSheet();S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);draw(true)},
  sendwa:()=>{const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
  sentwa:()=>{},
- signup:()=>sheet('Create a partner account',`${fld('Full name','name','','required autocomplete="name"')}${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required minlength="8" autocomplete="new-password"')}<label class="f">I want access as<select name="req">${opt('reseller','Reselling partner',S.accessChoice==='reseller'?'reseller':'')}${opt('wholesale','Wholesale buyer',S.accessChoice==='wholesale'?'wholesale':'')}</select></label><p class="tiny mute">The owner must approve your requested role before access is granted.</p>`,{submit:'Create account',onSubmit:async v=>{if(!v.name||!v.email||!v.password)return 'Complete all fields.';if(v.password.length<8)return 'Use at least 8 characters.';const id=await window.svaraSupabaseUser.signUp(v.email.trim(),v.password,v.name.trim());if(id)await put('members/'+id,{name:v.name.trim(),email:v.email.trim().toLowerCase(),req:v.req,role:v.req,status:'pending',at:Date.now()});toast('Account created. Check your email if confirmation is required, then sign in.');closeSheet()}}),
+ signup:()=>sheet('Create a partner account',`${fld('Full name','name','','required autocomplete="name"')}${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required minlength="8" autocomplete="new-password"')}<label class="f">I want access as<select name="req">${opt('reseller','Reselling partner',S.accessChoice==='reseller'?'reseller':'')}${opt('wholesale','Wholesale buyer',S.accessChoice==='wholesale'?'wholesale':'')}</select></label><p class="tiny mute">Your account is securely assigned by Svara after sign-up.</p>`,{submit:'Create account',onSubmit:async v=>{if(!v.name||!v.email||!v.password)return 'Complete all fields.';if(v.password.length<8)return 'Use at least 8 characters.';await window.svaraSupabaseUser.signUp(v.email.trim(),v.password,v.name.trim());toast('Account created. Check your email if confirmation is required, then sign in.');closeSheet()}}),
  forgot:()=>sheet('Reset your password',`<p class="small">Enter your account email. We’ll email a secure, one-time link to set a new password.</p>${fld('Email','email','','type="email" required autocomplete="email"')}<p class="tiny mute">For security, this message is the same whether or not an account exists. Check spam if it does not arrive in a few minutes.</p>`,{submit:'Email reset link',onSubmit:async v=>{if(!v.email||!v.email.includes('@'))return 'Enter a valid email address.';await window.svaraSupabaseUser.resetPassword(v.email.trim().toLowerCase());toast('If this email belongs to a Svara account, a secure reset link has been sent.');closeSheet()}}),
  join:()=>sheet('Request a role',`<p class="small">The owner will see this and choose your role.</p>${fld('Your name','name','','required')}${fld('Mobile number','phone','','required inputmode="tel"')}<label class="f">I am<select name="req">${opt('staff','Shop staff')}${opt('reseller','A reseller')}${opt('wholesale','A wholesale buyer')}</select></label>`,{submit:'Send request',onSubmit:async v=>{if(!v.name)return 'Enter your name.';if(!phoneOk(v.phone))return 'Enter a 10-digit mobile number.';await put('members/'+S.me.key,{name:v.name,phone:normPhone(v.phone),req:v.req,role:v.req,status:'pending',at:Date.now()});toast('Request sent to the owner.')}}),
  preview:el=>{S.preview=el.dataset.v||null;lsSet('preview',S.preview);resolveRole();location.hash='#home';draw(true)},
@@ -1135,7 +1135,8 @@ function sheetCard(){
 /* ---------- role ---------- */
 function resolveRole(){
  const m=S.me;let r='visitor',perms=[];S.pending=false;
- if(m.owner)r='admin';
+ if(m.owner||m.profileRole==='owner')r='admin';
+ else if(m.profileRole==='team'){r='staff';perms=STAFF_DEFAULT}
  else if(m.edit){const rec=S.d.members.find(x=>x.id===m.key);if(rec&&rec.status==='active'){r=rec.role;perms=rec.perms||[]}else S.pending=!!S.ready.members}
  S.realRole=r;
  if(r==='admin'&&S.preview){r=S.preview;perms=r==='staff'?STAFF_DEFAULT:[]}
@@ -1169,7 +1170,7 @@ function sub(name,ref,isDoc){
  const[db,user,dl,assets]=await Promise.all(['db','user','downloads','assets'].map(use));
  S.db=db||window.svaraSupabaseDb;S.user=user||window.svaraSupabaseUser;S.dl=dl;S.assets=assets||window.svaraSupabaseAssets;S.dbState=S.db?'ok':'none';
  if(window.svaraSupabaseUser)S.authenticated=!!(await window.svaraSupabaseUser.session());
- if(user){const[o,e,w,id]=await Promise.all([user.isOwner(),user.canEdit(),user.can('data.write'),user.id()]);S.me.owner=!!o;S.me.edit=!!e;S.me.write=w;S.me.key=id}
+ if(S.user){const[o,e,w,id,p]=await Promise.all([S.user.isOwner(),S.user.canEdit(),S.user.can('data.write'),S.user.id(),S.user.profile()]);S.me.owner=!!o;S.me.edit=!!e;S.me.write=w;S.me.key=id;S.me.profileRole=p?.role||''}
  if(!S.me.key){S.me.key=lsGet('lkey',null);if(!S.me.key){S.me.key='g-'+rid(12);lsSet('lkey',S.me.key)}}
  resolveRole();
  if(!db){Object.keys(S.d).forEach(k=>S.ready[k]=true);render(true);return}
