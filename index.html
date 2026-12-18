@@ -236,6 +236,31 @@ body{letter-spacing:-.005em}
 .hero2 .cr{border-radius:20px;overflow:hidden;background:#6b1430;border:1px solid #f3d9a055;box-shadow:0 8px 18px #21071344}
 .hero2 .cr img{width:100%;height:100%;object-fit:cover;object-position:center;transform:none}
 @media(prefers-color-scheme:dark){.nav{background:rgba(34,20,27,.9)}}
+
+/* Final Svara design system: the logo's maroon owns the interface;
+   antique gold is a measured accent, never a page background. */
+:root{
+  --bg:light-dark(#f8f7f4,#130b0d);
+  --bg2:light-dark(#f0eee9,#211417);
+  --card:light-dark(#fffdf9,#26181b);
+  --ink:light-dark(#261519,#f8eeea);
+  --mute:light-dark(#6d6260,#c5b4b2);
+  --line:light-dark(#e4ded5,#40272d);
+  --mar:#86151b;
+  --mar2:#86151b;
+  --gold:#d4aa4d;
+  --gold2:#e8c46f;
+  --pea:#86151b;
+  --pea2:#d4aa4d;
+}
+body,body.wh{--mode:#86151b;--modebg:#86151b}
+.top{background:rgba(134,21,27,.98)}
+.hero2{background:radial-gradient(120% 140% at 100% 0,#9a222b 0,#86151b 52%,#520b10 100%)}
+.entry.r,.entry.w{background:linear-gradient(155deg,#941d26,#651015)}
+.entry.w{border:1px solid #d4aa4d88}
+.nav{background:rgba(255,253,249,.96)}
+.note{background:light-dark(#f7f3eb,#2a1a1d)}
+@media(prefers-color-scheme:dark){.nav{background:rgba(38,24,27,.96)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -274,7 +299,9 @@ const FLOWL=['New','Payment','Reserved','Packing','Billed','Dispatched','Trackin
 const lbl=s=>(ST[s]||[s])[0];
 const stPill=s=>`<span class="st" style="background:${(ST[s]||[0,'#555'])[1]}">${esc(lbl(s))}</span>`;
 const PERMS=[['orders','Create and manage orders'],['stock','Stock: receive, adjust, damaged'],['packing','Packing'],['billing','Billing / invoices'],['dispatch','Dispatch'],['tracking','Tracking and delivery'],['payments','Verify payments'],['products','Products and media'],['pricing','Change prices'],['vendors','Vendors and stock points'],['reports','Reports'],['setup','Business settings'],['users','Users and permissions']];
-const STAFF_DEFAULT=['orders','stock','packing','billing','dispatch','tracking'];
+// Default staff access: operations only. Owner retains users, pricing, settings,
+// payment verification, reports, and delivery tracking control.
+const STAFF_DEFAULT=['orders','stock','products','packing','billing','dispatch'];
 const TPL={
  confirm:'Namaste {name}, your order {no} with {shop} is confirmed.\n{items}\nAmount: {total}\nWe will update you on payment and dispatch.',
  payreq:'Namaste {name}, payment for order {no} is due: {balance}.\nUPI ID: {upi}\nAfter paying, please send the UPI transaction reference (UTR). We confirm payment only after verifying it in our account.',
@@ -508,13 +535,13 @@ function vCheckout(){
  const dl=w?num(s.delivery?.wholeFlat):(num(s.delivery?.resellFreeAbove)>0&&it.reduce((a,i)=>a+num(i.sell||priceFor(i.p,'resell'))*int(i.qty),0)>=num(s.delivery?.resellFreeAbove)?0:num(s.delivery?.resellFlat));
  const pm=w?[...PAYM.filter(x=>x!=='Cash'),'Credit terms (needs owner approval)']:PAYM;
  const st=me.state||'Tamil Nadu';
- return `<h1>${w?'Bulk order':'New order'}</h1>${modeSwitch()}<form id="co" class="two" novalidate><div>
+ return `<h1>${w?'Bulk order':'New order'}</h1>${modeSwitch()}<div class="card" style="margin:10px 0;background:linear-gradient(135deg,#fff9ed,#fff);border-color:#e5b85c"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Checkout steps</b><span class="tiny mute">1 Items → 2 Customer address → 3 Payment method → 4 Submit</span></div><p class="tiny mute" style="margin:6px 0 0">After submitting, send the payment reference or proof. Owner/team verifies payment before stock is reserved.</p></div><form id="co" class="two" novalidate><div>
  <div class="card"><h3>Items</h3>${it.map((i,n)=>{const a=avail(i.pid),mq=minQ(i.p,S.mode);return `<div class="row" style="align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:64px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;flex:none">${cover(i.p)}</div><div style="flex:1"><b>${esc(i.p.name)}</b><div class="tiny mute">${esc(i.p.code)} · ${inr(priceFor(i.p,S.mode))} each · ${a} available${w?` · min ${mq}`:''}</div><div class="f2"><label class="f">Quantity<input type="number" inputmode="numeric" name="q_${n}" min="${mq}" max="${a}" value="${int(i.qty)}" data-ci="${n}" data-ck="qty"></label>${w?'':`<label class="f">Your selling price (₹ each)<input type="number" inputmode="numeric" name="s_${n}" min="0" value="${esc(i.sell||'')}" placeholder="${priceFor(i.p,'resell')}" data-ci="${n}" data-ck="sell"></label>`}</div></div><button type="button" class="btn sm d" data-act="rmcart" data-i="${n}" aria-label="Remove ${esc(i.p.name)}">Remove</button></div>`}).join('')}</div>
  <div class="card" style="margin-top:12px"><h3>${w?'Buyer':'Ordered by (reseller)'}</h3><div class="f2">${fld('Your name','by_name',me.name,'required autocomplete="name"')}${fld('Your phone','by_phone',me.phone,'required inputmode="tel" autocomplete="tel"','10-digit mobile')}${w?fld('Business / shop name','by_biz',me.biz)+fld('GSTIN','by_gst',me.gst,'maxlength="15" style="text-transform:uppercase"','optional'):''}</div></div>
  <div class="card" style="margin-top:12px"><h3>${w?'Delivery address':'Customer and delivery'}</h3><div class="f2">${fld(w?'Receiver name':'Customer name','c_name','','required')}${fld(w?'Receiver phone':'Customer phone','c_phone','','required inputmode="tel"','10-digit mobile')}${fld('Alternate phone','c_alt','','inputmode="tel"','optional')}</div>
  ${fld('House / flat no., building, street','c_l1','','required autocomplete="address-line1"')}${fld('Area, locality','c_l2','','autocomplete="address-line2"')}${fld('Landmark','c_lm','','','optional')}
  <div class="f2">${fld('Town / city','c_city','','required')}${fld('District','c_dist','')}<label class="f">State<select name="c_state">${STATES.map(x=>opt(x,x,st)).join('')}</select></label>${fld('PIN code','c_pin','','required inputmode="numeric" maxlength="6"')}</div></div>
- <div class="card" style="margin-top:12px"><h3>Payment and delivery</h3><div class="f2"><label class="f">Delivery charge (₹)<input type="number" inputmode="numeric" name="delivery" min="0" value="${dl}" ${staff?'':'readonly'} data-ck="delivery"></label><label class="f">Payment method<select name="paym">${pm.map(x=>opt(x,x,'UPI')).join('')}</select></label></div>${s.delivery?.note?`<p class="tiny mute">${esc(s.delivery.note)}</p>`:''}${ta('Notes','notes','','optional: blouse stitching, delivery time, etc.')}</div>
+ <div class="card" style="margin-top:12px"><h3>3. Payment and delivery</h3><div class="f2"><label class="f">Delivery charge (₹)<input type="number" inputmode="numeric" name="delivery" min="0" value="${dl}" ${staff?'':'readonly'} data-ck="delivery"></label><label class="f">Payment method<select name="paym">${pm.map(x=>opt(x,x,'UPI')).join('')}</select></label></div><div class="note" style="margin-top:10px"><b>Payment confirmation</b><br><span class="tiny">Choose the method now. After placing the order, open the order and tap “I have paid” to enter the UTR/reference and upload proof. Payment remains pending until the owner/team verifies it.</span></div>${s.delivery?.note?`<p class="tiny mute">${esc(s.delivery.note)}</p>`:''}${ta('Notes','notes','','optional: blouse stitching, delivery time, etc.')}</div>
  </div><aside><div class="card" style="position:sticky;top:90px"><h3>Check before you confirm</h3><div id="sumbox"></div>
  <label class="chk" style="margin-top:8px"><input type="checkbox" name="ok" required> I have checked the items, prices and totals.</label>
  <p class="bad small" id="coerr" role="alert"></p>
@@ -776,9 +803,10 @@ const route=()=>decodeURIComponent((location.hash||'#home').slice(1))||'home';
 if(location.hash.includes('type=recovery')){S.recovery=true;history.replaceState(null,'','#reset')}
 const LIVE={catalogue:catList,orders:ordList};
 const FORMV=/^(checkout|edit-|setup|import|track|login|p-)/;
-function vLogin(){return `<div class="card" style="max-width:480px;margin:24px auto"><h1>Sign in to Svara</h1><p class="small mute">Owner, team and reselling partner access.</p><form id="login" novalidate>${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required autocomplete="current-password"')}<p class="bad small" id="loginerr" role="alert"></p><button class="btn p full">Sign in</button><button type="button" class="btn full" style="margin-top:8px" data-act="forgot">Forgot password?</button></form></div>`}
+function vLogin(){return `<div class="card" style="max-width:480px;margin:24px auto"><h1>Sign in to Svara</h1><p class="small mute">Owner, team and reselling partner access.</p><form id="login" novalidate>${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required autocomplete="current-password"')}<p class="bad small" id="loginerr" role="alert"></p><button class="btn p full">Sign in</button><button type="button" class="btn full" style="margin-top:8px" data-act="forgot">Forgot password?</button><button type="button" class="btn full" style="margin-top:8px" data-act="signup">Create an account</button></form></div>`}
 function vReset(){return `<div class="card" style="max-width:480px;margin:24px auto"><h1>Set a new password</h1><p class="small mute">Choose a new password for your Svara account.</p><form id="resetpass" novalidate>${fld('New password','password','','type="password" required minlength="8" autocomplete="new-password"')}${fld('Confirm new password','confirm','','type="password" required autocomplete="new-password"')}<p class="bad small" id="reseterr" role="alert"></p><button class="btn p full">Update password</button></form></div>`}
 function view(r){
+ if(r==='reset'&&S.recovery)return vReset();
  if(r==='home')return vHome();
  if(r==='catalogue')return vCatalogue();
  if(r.startsWith('p-'))return vProduct(r.slice(2));
@@ -900,7 +928,8 @@ const ACT={
  clearcart:()=>{closeSheet();S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);draw(true)},
  sendwa:()=>{const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
  sentwa:()=>{},
- forgot:()=>sheet('Reset your password',`<p class="small">Enter your account email and we’ll send a secure password-reset link.</p>${fld('Email','email','malikrejoice87@gmail.com','type="email" required autocomplete="email"')}<p class="tiny mute">Check your inbox and spam folder. The link opens this app so you can choose a new password.</p>`,{submit:'Send reset link',onSubmit:async v=>{if(!v.email||!v.email.includes('@'))return 'Enter a valid email address.';await window.svaraSupabaseUser.resetPassword(v.email.trim());toast('Password reset link sent.');closeSheet()}}),
+ signup:()=>sheet('Create a Svara account',`${fld('Full name','name','','required autocomplete="name"')}${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required minlength="8" autocomplete="new-password"')}<label class="f">I want access as<select name="req">${opt('reseller','Reselling partner')}${opt('staff','Team member')}</select></label><p class="tiny mute">The owner must approve your requested role before access is granted.</p>`,{submit:'Create account',onSubmit:async v=>{if(!v.name||!v.email||!v.password)return 'Complete all fields.';if(v.password.length<8)return 'Use at least 8 characters.';const id=await window.svaraSupabaseUser.signUp(v.email.trim(),v.password,v.name.trim());if(id)await put('members/'+id,{name:v.name.trim(),email:v.email.trim().toLowerCase(),req:v.req,role:v.req,status:'pending',at:Date.now()});toast('Account created. Check your email if confirmation is required, then sign in.');closeSheet()}}),
+ forgot:()=>sheet('Reset your password',`<p class="small">Enter your account email. We’ll email a secure, one-time link to set a new password.</p>${fld('Email','email','','type="email" required autocomplete="email"')}<p class="tiny mute">For security, this message is the same whether or not an account exists. Check spam if it does not arrive in a few minutes.</p>`,{submit:'Email reset link',onSubmit:async v=>{if(!v.email||!v.email.includes('@'))return 'Enter a valid email address.';await window.svaraSupabaseUser.resetPassword(v.email.trim().toLowerCase());toast('If this email belongs to a Svara account, a secure reset link has been sent.');closeSheet()}}),
  join:()=>sheet('Request a role',`<p class="small">The owner will see this and choose your role.</p>${fld('Your name','name','','required')}${fld('Mobile number','phone','','required inputmode="tel"')}<label class="f">I am<select name="req">${opt('staff','Shop staff')}${opt('reseller','A reseller')}${opt('wholesale','A wholesale buyer')}</select></label>`,{submit:'Send request',onSubmit:async v=>{if(!v.name)return 'Enter your name.';if(!phoneOk(v.phone))return 'Enter a 10-digit mobile number.';await put('members/'+S.me.key,{name:v.name,phone:normPhone(v.phone),req:v.req,role:v.req,status:'pending',at:Date.now()});toast('Request sent to the owner.')}}),
  preview:el=>{S.preview=el.dataset.v||null;lsSet('preview',S.preview);resolveRole();location.hash='#home';draw(true)},
  /* order actions */
