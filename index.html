@@ -426,6 +426,7 @@ function chrome(){
   :[['home','Home','home'],['catalogue','Catalogue','cat'],['checkout','Order','cart',cartN],...(isStaffRole()?[['orders','Orders','trk']]:[]),['info','Shop info','more'],...(window.svaraSupabaseUser&&!S.authenticated?[['login','Sign in','more']]:[])];
  const base=r.split('-')[0];const map={p:'catalogue',o:'orders',edit:'catalogue'};
  $('#nav').innerHTML=items.map(([h,t,i,c])=>`<a href="#${h}" class="${(map[base]||base)===h?'on':''}">${ico(i)}<span>${t}</span>${c?`<span class="ct">${c}</span>`:''}</a>`).join('');
+ const adminPortal=new URLSearchParams(location.search).get('workspace')==='admin';let af=$('#adminFloat');if(r==='login'&&!S.authenticated&&!adminPortal){if(!af){af=document.createElement('a');af.id='adminFloat';af.href='admin.html';af.textContent='Admin Control';af.setAttribute('aria-label','Open Svara Admin Control');document.body.append(af)}af.style.cssText='position:fixed;right:18px;bottom:82px;z-index:20;background:#86151b;color:#fff;text-decoration:none;border:1px solid #d4aa4d;border-radius:999px;padding:11px 16px;font:600 14px Hind,system-ui;box-shadow:0 10px 24px rgba(46,8,12,.25)'}else if(af)af.remove();
 }
 
 /* ---------- home ---------- */
