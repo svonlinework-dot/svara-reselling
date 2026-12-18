@@ -218,7 +218,7 @@
     async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
     async signUp(email, password, name) { const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: name } } }); if (error) throw error; return data.user?.id || null; },
     // The recovery token is issued and verified by Supabase; never by the browser.
-    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/' }); if (error) throw error; },
+    async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/www/' }); if (error) throw error; },
     async updatePassword(password) { const { error } = await client.auth.updateUser({ password }); if (error) throw error; },
     async signOut() { await client.auth.signOut(); }
   };
