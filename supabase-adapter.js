@@ -231,7 +231,7 @@
       const result = await client.rpc('bind_svara_partner_device', { p_device_id: deviceId });
       if (result.error) { await client.auth.signOut(); throw result.error; }
     },
-    async signUp(email, password, name) { const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: name } } }); if (error) throw error; return data.user?.id || null; },
+    async signUp(email, password, name, partnerType) { const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: name, partner_type: partnerType === 'wholesale' ? 'wholesale' : 'reseller' } } }); if (error) throw error; return data.user?.id || null; },
     // The recovery token is issued and verified by Supabase; never by the browser.
     async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/www/' }); if (error) throw error; },
     async updatePassword(password) { const { error } = await client.auth.updateUser({ password }); if (error) throw error; },
@@ -249,6 +249,21 @@
         ? await query.upsert({ user_id: id, product_id: productId }, { onConflict: 'user_id,product_id' })
         : await query.delete().eq('user_id', id).eq('product_id', productId);
       if (result.error) throw result.error;
+    }
+    ,async partnerApplications() {
+      const profile = await this.profile();
+      if (profile?.role !== 'owner') return [];
+      const { data, error } = await client.from('user_profiles')
+        .select('id,full_name,phone,partner_type,approval_status,requested_at')
+        .eq('role', 'partner').order('requested_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    }
+    ,async reviewPartner(userId, decision, partnerType) {
+      const { error } = await client.rpc('review_svara_partner', {
+        p_user_id: userId, p_decision: decision, p_partner_type: partnerType
+      });
+      if (error) throw error;
     }
   };
   const assets = {
