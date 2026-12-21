@@ -35,6 +35,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* header */
 .top{background:var(--modebg);color:#fff;position:sticky;top:0;z-index:20}
 .top .in{display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);max-width:1240px;margin:auto}
+.menuBtn{width:40px;height:40px;display:grid;place-items:center;flex:none;border:1px solid #ffffff55;border-radius:12px;background:#ffffff12;color:#fff;cursor:pointer}
+.menuBtn svg{width:22px;height:22px}
 .logo{width:38px;height:38px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-family:Marcellus;font-size:17px;overflow:hidden;flex:none;border:1.5px solid var(--gold)}
 .logo img{width:100%;height:100%;object-fit:cover}
 .brand{flex:1;line-height:1.15}.brand b{font-family:Marcellus;font-weight:400;font-size:19px;display:block}.brand small{opacity:.85;font-size:13px}
@@ -265,7 +267,7 @@ body,body.wh{--mode:#86151b;--modebg:#86151b}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="in"><div class="logo" id="logo"></div><div class="brand"><b id="bname">Svara Reselling</b><small id="bsub">Premium sarees · reseller catalogue</small></div><span class="pill" id="rolePill">Loading…</span></div><div class="zari"></div></header>
+<header class="top"><div class="in"><button class="menuBtn" type="button" data-act="menu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="logo" id="logo"></div><div class="brand"><b id="bname">Svara Reselling</b><small id="bsub">Premium sarees · reseller catalogue</small></div><span class="pill" id="rolePill">Loading…</span></div><div class="zari"></div></header>
 <main id="main"><div class="grid g2"><div class="sk" style="height:180px"></div><div class="sk" style="height:180px"></div></div><p class="mute">Opening the shop…</p></main>
 <footer class="foot" id="foot"></footer>
 <nav class="nav" id="nav" aria-label="Main"></nav>
@@ -301,7 +303,7 @@ const stPill=s=>`<span class="st" style="background:${(ST[s]||[0,'#555'])[1]}">$
 const PERMS=[['orders','Create and manage orders'],['stock','Stock: receive, adjust, damaged'],['packing','Packing'],['billing','Billing / invoices'],['dispatch','Dispatch'],['tracking','Tracking and delivery'],['payments','Verify payments'],['products','Products and media'],['pricing','Change prices'],['vendors','Vendors and stock points'],['reports','Reports'],['setup','Business settings'],['users','Users and permissions']];
 // Default staff access: operations only. Owner retains users, pricing, settings,
 // payment verification, reports, and delivery tracking control.
-const STAFF_DEFAULT=['orders','stock','products','packing','billing','dispatch'];
+const STAFF_DEFAULT=['orders','stock','products','pricing','packing','billing','dispatch'];
 const TPL={
  confirm:'Namaste {name}, your order {no} with {shop} is confirmed.\n{items}\nAmount: {total}\nWe will update you on payment and dispatch.',
  payreq:'Namaste {name}, payment for order {no} is due: {balance}.\nUPI ID: {upi}\nAfter paying, please send the UPI transaction reference (UTR). We confirm payment only after verifying it in our account.',
@@ -319,7 +321,7 @@ const S={db:null,user:null,dl:null,assets:null,dbState:'wait',
  mode:lsGet('mode','resell'),names:{},
  d:{settings:null,products:[],stock:[],locations:[],vendors:[],supplies:[],orders:[],members:[],audit:[]},
  ready:{},err:{},slow:false,cart:lsGet('cart',{mode:'resell',items:[]}),
- f:{q:'',cat:'',av:'',ost:'open',oq:'',akind:'',rng:'30'},drawn:'',busy:false};
+ f:{q:'',cat:'',av:'',ost:'open',oq:'',akind:'',rng:'30'},drawn:'',busy:false,wishlist:lsGet('wishlist',[])};
 const set=()=>S.d.settings||{};
 const shopName=()=>set().name||'Svara Reselling';
 const P=id=>S.d.products.find(p=>p.id===id);
@@ -338,6 +340,12 @@ const locName=id=>(S.d.locations.find(l=>l.id===id)||{}).name||'Stock point';
 const venName=id=>(S.d.vendors.find(v=>v.id===id)||{}).name||(isStaffRole()?'Vendor':'—');
 const priceFor=(p,mode)=>mode==='wholesale'?num(p.whole):num(p.resell);
 const minQ=(p,mode)=>mode==='wholesale'?Math.max(1,int(p.moq||1)):1;
+const wished=id=>S.wishlist.includes(id);
+async function toggleWish(id){const had=wished(id),next=had?S.wishlist.filter(x=>x!==id):[...S.wishlist,id];S.wishlist=next;lsSet('wishlist',next);draw(true);try{await S.user.toggleWishlist(id,!had);toast(had?'Removed from wishlist.':'Added to wishlist.')}catch(e){S.wishlist=had?[...next,id]:next.filter(x=>x!==id);lsSet('wishlist',S.wishlist);draw(true);throw e}}
+function authNeeded(action){
+ const label=S.mode==='wholesale'?'Wholesale buyer':'Reseller';
+ sheet('Sign in to continue',`<p class="small">Create or sign in to a ${label.toLowerCase()} account to ${esc(action)}. Your wishlist, order details and activity are then saved securely to your account.</p><div class="grid" style="margin-top:14px"><button type="button" class="btn p full" data-act="authlogin">Sign in or create account</button><button type="button" class="btn full" data-act="close">Keep exploring</button></div><p class="tiny mute" style="margin-top:10px">You can browse all products without an account.</p>`);
+}
 
 /* ---------- totals ---------- */
 function tot(o){
@@ -409,7 +417,7 @@ const mediaHtml=(p,view)=>{const m=p.media&&p.media[view];return m&&m.id?`<img s
 const cover=p=>mediaHtml(p,'flat');
 
 /* ---------- chrome ---------- */
-const IC={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',cat:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',stk:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',cart:'<path d="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/>',trk:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>'};
+const IC={home:'<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',cat:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',ord:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',stk:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',more:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',cart:'<path d="M3 4h2l2 12h11l2-8H6M9 20h.01M17 20h.01"/>',heart:'<path d="M20.8 4.7a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.5 1-1a5.5 5.5 0 0 0 0-7.8z"/>',trk:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function chrome(){
  const s=set(),r=route();
@@ -418,12 +426,13 @@ function chrome(){
  $('#bsub').textContent=S.mode==='wholesale'?'Wholesale':'Reselling';
  const lg=$('#logo');if(s.logoId){if(!lg.querySelector('img'))lg.innerHTML=`<img alt="Svara logo" src="${mediaUrl({id:s.logoId})}">`}else if(lg.dataset.n!==shopName()){lg.innerHTML=crest();lg.dataset.n=shopName()}
  $('#foot').innerHTML=`<b>${esc(shopName())}</b>${[s.address,s.phone&&('Phone '+showPhone(s.phone)),s.gstin&&('GSTIN '+s.gstin)].filter(Boolean).map(esc).join(' · ')||'Sarees for resellers and wholesale buyers'}<br>All prices in Indian rupees (₹)`;
- const rl={admin:'Owner / admin',staff:'Staff',reseller:'Reseller',wholesale:'Wholesale buyer'}[S.role]||'Guest';
+ const rl={admin:'Owner / admin',staff:'Staff',reseller:'Reseller',wholesale:'Wholesale buyer'}[S.role]||'Explorer';
  $('#rolePill').textContent=(S.preview&&S.realRole==='admin'?'Preview: ':'')+rl;
  const cartN=S.cart.items.reduce((a,i)=>a+int(i.qty),0);
  const openN=S.d.orders.filter(o=>['new','pay_pending','paid','reserved','packing','billed'].includes(o.status)).length;
- const items=isStaffRole()?[['home','Home','home'],['catalogue','Catalogue','cat'],['orders','Orders','ord',openN],...(can('stock')?[['stock','Stock','stk']]:[]),['more','More','more']]
-  :[['home','Home','home'],['catalogue','Catalogue','cat'],['checkout','Order','cart',cartN],...(isStaffRole()?[['orders','Orders','trk']]:[]),['info','Shop info','more'],...(window.svaraSupabaseUser&&!S.authenticated?[['login','Sign in','more']]:[])];
+ const wishN=S.wishlist.length;
+ const items=isStaffRole()?[['home','Home','home'],['catalogue','Catalogue','cat'],['orders','Orders','ord',openN],['wishlist','Wishlist','heart',wishN],['more','More','more']]
+  :[['home','Home','home'],['catalogue','Catalogue','cat'],['checkout','Order','cart',cartN],['wishlist','Wishlist','heart',wishN],['more','More','more']];
  const base=r.split('-')[0];const map={p:'catalogue',o:'orders',edit:'catalogue'};
  $('#nav').innerHTML=items.map(([h,t,i,c])=>`<a href="#${h}" class="${(map[base]||base)===h?'on':''}">${ico(i)}<span>${t}</span>${c?`<span class="ct">${c}</span>`:''}</a>`).join('');
  const adminPortal=new URLSearchParams(location.search).get('workspace')==='admin';let af=$('#adminFloat');if(r==='login'&&!S.authenticated&&!adminPortal){if(!af){af=document.createElement('a');af.id='adminFloat';af.href='admin.html';af.textContent='Admin Control · Sign in';af.setAttribute('aria-label','Open Svara Admin Control sign in');document.body.append(af)}af.style.cssText='position:fixed;right:16px;top:16px;z-index:30;background:#86151b;color:#fff;text-decoration:none;border:1px solid #d4aa4d;border-radius:999px;padding:10px 14px;font:600 13px Hind,system-ui;letter-spacing:.1px;box-shadow:0 10px 24px rgba(46,8,12,.25)'}else if(af)af.remove();
@@ -487,6 +496,10 @@ function vCatalogue(){
  <div class="chips"><button class="chip ${!S.f.av?'on':''}" data-act="f" data-k="av" data-v="">Any stock</button><button class="chip ${S.f.av==='in'?'on':''}" data-act="f" data-k="av" data-v="in">Available</button><button class="chip ${S.f.av==='low'?'on':''}" data-act="f" data-k="av" data-v="low">Low stock</button><button class="chip ${S.f.av==='out'?'on':''}" data-act="f" data-k="av" data-v="out">Out of stock</button></div>
  <div id="live" style="margin-top:8px">${catList()}</div>`;
 }
+function vWishlist(){
+ const L=visibleProducts().filter(p=>wished(p.id));
+ return `<div class="row sp"><h1 style="margin:0">Wishlist</h1><a class="btn sm" href="#catalogue">Browse catalogue</a></div><p class="small mute">Save sarees here while you compare or prepare an order.</p>${L.length?`<div class="pgrid">${L.map(p=>`<a class="pc" href="#p-${esc(p.id)}"><div class="im">${cover(p)}${avBadge(p)}</div><div class="b"><span class="tiny mute">${esc(p.code)} · ${esc(p.fabric)}</span><span class="nm">${esc(p.name)}</span><span class="pr">${inr(priceFor(p,S.mode))}</span></div></a>`).join('')}</div>`:empty('Your wishlist is empty','Open a saree and tap Save to wishlist.','<a class="btn p" href="#catalogue">Explore sarees</a>')}`;
+}
 
 /* ---------- product ---------- */
 function shareText(p,price){
@@ -504,7 +517,7 @@ function vProduct(id){
  <div class="thumbs">${views.map(([k,t],i)=>`<button type="button" data-act="thumb" data-i="${i}" aria-label="${t}" class="${i?'':'on'}">${mediaHtml(p,k)}</button>`).join('')}${hasVid?`<button type="button" data-act="thumb" data-i="5" aria-label="Video" style="display:grid;place-items:center;font-size:13px">▶ Video</button>`:''}</div>
  ${VIEWS.some(([k])=>!p.media?.[k]?.id)?`<p class="tiny mute">Views marked "Sample image" have no real photo yet${can('products')?'. Add photos in Edit.':'.'}</p>`:''}</div>
  <div><div class="row sp"><span class="mute small">${esc(p.code)} · ${esc(p.cat||'')}</span>${p.sample?'<span class="sample">Sample product</span>':''}</div><h1 style="margin:2px 0 8px">${esc(p.name)}</h1>
- <div class="price">${inr(price)}</div><p class="small mute" style="margin:2px 0 10px">${w?`Wholesale rate per piece · minimum order ${mq} pieces`:'Reseller price per piece (your cost). Add your margin when you share.'}</p>
+ <div class="row sp"><div class="price">${inr(price)}</div><button type="button" class="btn sm" data-act="wish" data-id="${esc(p.id)}" aria-label="${wished(p.id)?'Remove from':'Save to'} wishlist">${wished(p.id)?'♥ Saved':'♡ Save'}</button></div><p class="small mute" style="margin:2px 0 10px">${w?`Wholesale rate per piece · minimum order ${mq} pieces`:'Reseller price per piece (your cost). Add your margin when you share.'}</p>
  <p style="margin:0 0 10px"><b class="${a<=0?'bad':a<=lowAt(p)?'warn':'ok'}">${a<=0?'Out of stock':a<=lowAt(p)?`Low stock: ${a} available`:`In stock: ${a} available`}</b></p>
  ${staff?`<div class="card small" style="margin-bottom:10px"><div class="row sp"><span>Reseller price</span><b>${inr(p.resell)}</b></div><div class="row sp"><span>Wholesale rate (min ${int(p.moq||1)})</span><b>${inr(p.whole)}</b></div>${sup.length&&S.realRole==='admin'?sup.map(x=>`<div class="row sp mute"><span>Cost from ${esc(venName(x.vid))}</span><span>${inr(x.cost)}</span></div>`).join(''):''}<div class="row" style="margin-top:8px">${can('products')||can('pricing')?`<a class="btn sm" href="#edit-${esc(p.id)}">Edit saree</a>`:''}${can('stock')?`<button class="btn sm" data-act="receive" data-pid="${esc(p.id)}">Receive stock</button>`:''}</div></div>`:''}
  <table class="spec"><tbody>${[['Product code',p.code],['Type',p.cat],['Fabric',p.fabric],['Design',p.design],['Colour',p.colour],['Length',p.len],['Blouse',p.blouse]].filter(x=>x[1]).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
@@ -536,7 +549,7 @@ function vCheckout(){
  const dl=w?num(s.delivery?.wholeFlat):(num(s.delivery?.resellFreeAbove)>0&&it.reduce((a,i)=>a+num(i.sell||priceFor(i.p,'resell'))*int(i.qty),0)>=num(s.delivery?.resellFreeAbove)?0:num(s.delivery?.resellFlat));
  const pm=w?[...PAYM.filter(x=>x!=='Cash'),'Credit terms (needs owner approval)']:PAYM;
  const st=me.state||'Tamil Nadu';
- return `<h1>${w?'Bulk order':'New order'}</h1>${modeSwitch()}<div class="card" style="margin:10px 0;background:linear-gradient(135deg,#fff9ed,#fff);border-color:#e5b85c"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Checkout steps</b><span class="tiny mute">1 Items → 2 Customer address → 3 Payment method → 4 Submit</span></div><p class="tiny mute" style="margin:6px 0 0">After submitting, send the payment reference or proof. Owner/team verifies payment before stock is reserved.</p></div><form id="co" class="two" novalidate><div>
+ return `<h1>${w?'Bulk order':'New order'}</h1>${modeSwitch()}${!S.authenticated?`<div class="note" style="margin:10px 0"><b>Guest checkout preview</b><br><span class="tiny">You can review prices. Sign in before adding products, saving a wishlist, or placing an order.</span><button type="button" class="btn p sm" style="margin-top:8px" data-act="authlogin">Sign in to continue</button></div>`:''}<div class="card" style="margin:10px 0;background:linear-gradient(135deg,#fff9ed,#fff);border-color:#e5b85c"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Checkout steps</b><span class="tiny mute">1 Items → 2 Customer address → 3 Payment method → 4 Submit</span></div><p class="tiny mute" style="margin:6px 0 0">After submitting, send the payment reference or proof. Owner/team verifies payment before stock is reserved.</p></div><form id="co" class="two" novalidate><div>
  <div class="card"><h3>Items</h3>${it.map((i,n)=>{const a=avail(i.pid),mq=minQ(i.p,S.mode);return `<div class="row" style="align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)"><div style="width:64px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;flex:none">${cover(i.p)}</div><div style="flex:1"><b>${esc(i.p.name)}</b><div class="tiny mute">${esc(i.p.code)} · ${inr(priceFor(i.p,S.mode))} each · ${a} available${w?` · min ${mq}`:''}</div><div class="f2"><label class="f">Quantity<input type="number" inputmode="numeric" name="q_${n}" min="${mq}" max="${a}" value="${int(i.qty)}" data-ci="${n}" data-ck="qty"></label>${w?'':`<label class="f">Your selling price (₹ each)<input type="number" inputmode="numeric" name="s_${n}" min="0" value="${esc(i.sell||'')}" placeholder="${priceFor(i.p,'resell')}" data-ci="${n}" data-ck="sell"></label>`}</div></div><button type="button" class="btn sm d" data-act="rmcart" data-i="${n}" aria-label="Remove ${esc(i.p.name)}">Remove</button></div>`}).join('')}</div>
  <div class="card" style="margin-top:12px"><h3>${w?'Buyer':'Ordered by (reseller)'}</h3><div class="f2">${fld('Your name','by_name',me.name,'required autocomplete="name"')}${fld('Your phone','by_phone',me.phone,'required inputmode="tel" autocomplete="tel"','10-digit mobile')}${w?fld('Business / shop name','by_biz',me.biz)+fld('GSTIN','by_gst',me.gst,'maxlength="15" style="text-transform:uppercase"','optional'):''}</div></div>
  <div class="card" style="margin-top:12px"><h3>${w?'Delivery address':'Customer and delivery'}</h3><div class="f2">${fld(w?'Receiver name':'Customer name','c_name','','required')}${fld(w?'Receiver phone':'Customer phone','c_phone','','required inputmode="tel"','10-digit mobile')}${fld('Alternate phone','c_alt','','inputmode="tel"','optional')}</div>
@@ -546,7 +559,7 @@ function vCheckout(){
  </div><aside><div class="card" style="position:sticky;top:90px"><h3>Check before you confirm</h3><div id="sumbox"></div>
  <label class="chk" style="margin-top:8px"><input type="checkbox" name="ok" required> I have checked the items, prices and totals.</label>
  <p class="bad small" id="coerr" role="alert"></p>
- ${canSave()?`<button class="btn p full" type="submit">Place order</button>`:''}
+ ${S.authenticated&&canSave()?`<button class="btn p full" type="submit">Place order</button>`:!S.authenticated?'<button class="btn p full" type="button" data-act="authlogin">Sign in to place order</button>':''}
  ${!staff?(s.whatsapp?`<button class="btn ${canSave()?'':'wa'} full" type="button" data-act="sendwa" style="margin-top:8px">${canSave()?'Or send':'Send'} order to shop on WhatsApp</button><p class="tiny mute">WhatsApp opens with your order ready. You tap Send. The shop confirms it and sends payment details.</p>`:'<p class="tiny mute">The shop has not added its WhatsApp number yet.</p>'):''}
  <p class="tiny mute">Stock is reserved only after payment is verified${w?' or credit terms are approved':''}. Payment is never marked as received from a screenshot alone.</p></div></aside></form>`;
 }
@@ -793,6 +806,7 @@ function vEdit(id){
  return `<p style="margin:0 0 8px"><a href="${id==='new'?'#catalogue':'#p-'+esc(id)}">← Back</a></p><h1>${id==='new'?'Add a saree':'Edit '+esc(p.code)}</h1>
  <form id="pe" data-id="${esc(id)}" novalidate><div class="two"><div class="card"><h3>Details</h3><div class="f2">${fld('Product code','code',p.code,`required ${id==='new'?'':'readonly'} style="text-transform:uppercase"`,'unique')}${fld('Name','pname',p.name,'required '+dis)}<label class="f">Type<input name="cat" list="cats" value="${esc(p.cat||'')}" ${dis}><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>${fld('Fabric','fabric',p.fabric,dis)}${fld('Design','design',p.design,dis)}${fld('Colour','colour',p.colour,dis)}${fld('Length','len',p.len,dis,'e.g. 5.5 m')}${fld('Blouse','blouse',p.blouse,dis,'e.g. 0.8 m running blouse')}</div>${ta('Description','desc',p.desc)}
  <h3 style="margin-top:14px">Prices and quantities</h3><div class="f2">${fld('Reseller price (₹)','resell',p.resell,`type="number" min="0" required ${pr?'':'readonly'}`)}${fld('Wholesale rate (₹)','whole',p.whole,`type="number" min="0" required ${pr?'':'readonly'}`)}${fld('Wholesale minimum qty','moq',p.moq,`type="number" min="1" ${pr?'':'readonly'}`)}${fld('Suggested selling price (₹)','suggest',p.suggest,`type="number" min="0" ${pr?'':'readonly'}`,'optional')}${fld('Low-stock alert at','low',p.low,'type="number" min="0"')}</div>
+ ${pr?`<div class="note" style="margin-top:12px"><b>Price calculator</b><div class="f2">${fld('Reference cost (₹)','cost',p.cost,`type="number" min="0" data-pricecalc`,'internal only')}${fld('Reseller margin (%)','resellMarginPct',p.resellMarginPct??15,`type="number" min="0" max="500" data-pricecalc`,'for recommended customer price')}${fld('Wholesale margin (%)','wholeMarginPct',p.wholeMarginPct??8,`type="number" min="0" max="500" data-pricecalc`,'for rate check')}</div><p class="tiny mute" id="pricecalc">Enter a reference cost to see price and margin guidance.</p></div>`:''}
  <label class="chk"><input type="checkbox" name="active" ${p.active!==false?'checked':''}> Show in catalogue</label><label class="chk"><input type="checkbox" name="forResell" ${p.forResell!==false?'checked':''}> Approved for resellers</label><label class="chk"><input type="checkbox" name="forWholesale" ${p.forWholesale!==false?'checked':''}> Approved for wholesale</label></div>
  <div class="card"><h3>Photos and video</h3>${S.assets?`<p class="tiny mute">Add one photo for each catalogue view. JPEG, PNG or WebP; MP4 for video.</p>${[...VIEWS,['video','Video']].map(([k,t])=>`<div class="row" style="align-items:center;border-bottom:1px solid var(--line);padding:8px 0"><div style="width:56px;aspect-ratio:4/5;border-radius:8px;overflow:hidden;flex:none;background:var(--bg2);display:grid;place-items:center;font-size:12px">${k==='video'?(p.media?.video?.id?'▶':'—'):mediaHtml(p,k)}</div><label class="f" style="flex:1;margin:0">${t}${p.media?.[k]?.id?' <span class="h">uploaded</span>':''}<input type="file" name="m_${k}" accept="${k==='video'?'video/mp4,video/webm':'image/jpeg,image/png,image/webp'}"></label>${p.media?.[k]?.id?`<button type="button" class="btn sm d" data-act="rmmedia" data-id="${esc(p.id)}" data-v="${k}">Remove</button>`:''}</div>`).join('')}`:'<p class="note">Photo and video upload works for the owner and editors in the Claude app. Until photos are added, each view shows a sample illustration.</p>'}
  <h3 style="margin-top:14px">Illustration colours</h3><p class="tiny mute">Used only for views without a photo.</p><div class="row">${['Body','Border','Pallu'].map((t,i)=>`<label class="f" style="width:90px">${t}<input type="color" name="c${i}" value="${esc((p.colors||[])[i]||'#7a1530')}" style="padding:2px"></label>`).join('')}</div></div></div>
@@ -800,7 +814,7 @@ function vEdit(id){
 }
 
 /* ---------- render ---------- */
-const route=()=>{const r=decodeURIComponent((location.hash||'#home').slice(1))||'home';return !S.authenticated&&r!=='reset'?'login':r};
+const route=()=>decodeURIComponent((location.hash||'#home').slice(1))||'home';
 if(location.hash.includes('type=recovery')){S.recovery=true;history.replaceState(null,'','#reset')}
 const LIVE={catalogue:catList,orders:ordList};
 const FORMV=/^(checkout|edit-|setup|import|track|login|p-)/;
@@ -812,6 +826,7 @@ function view(r){
  if(r==='reset'&&S.recovery)return vReset();
  if(r==='home')return vHome();
  if(r==='catalogue')return vCatalogue();
+ if(r==='wishlist')return vWishlist();
  if(r.startsWith('p-'))return vProduct(r.slice(2));
  if(r==='checkout')return vCheckout();
  if(r==='login')return vLogin();
@@ -842,6 +857,7 @@ function render(force){
  S.drawn=r;if(force==='nav')scrollTo(0,0);else if(y)scrollTo(0,y);
  if(r.startsWith('p-')){syncShare();const st=$('#strip');st&&st.addEventListener('scroll',()=>{const i=Math.round(st.scrollLeft/st.clientWidth);$$('.thumbs button').forEach((b,k)=>b.classList.toggle('on',k===i))},{passive:true})}
  if(r==='checkout')syncCo();
+ if(r.startsWith('edit-'))syncPriceCalc();
 }
 addEventListener('hashchange',()=>{closeSheet();render('nav')});
 
@@ -905,9 +921,21 @@ function docSheet(o,kind){
  S.doc={o,kind,html};
 }
 const courierList='<datalist id="couriers">'+['India Post (Speed Post)','DTDC','Delhivery','Blue Dart','Professional Couriers','ST Courier','XpressBees','Ecom Express','Shadowfax','Ekart','Shree Maruti Courier','Trackon','Self delivery'].map(c=>`<option value="${c}">`).join('')+'</datalist>';
+function syncPriceCalc(){
+ const f=$('#pe'),out=$('#pricecalc');if(!f||!out)return;
+ const cost=num(f.elements.cost?.value),resell=num(f.elements.resell?.value),whole=num(f.elements.whole?.value),rp=num(f.elements.resellMarginPct?.value),wp=num(f.elements.wholeMarginPct?.value);
+ if(!cost){out.textContent='Enter a reference cost to see price and margin guidance.';return}
+ const gross=(price)=>Math.max(0,price-cost),pct=(price)=>Math.round((gross(price)/cost)*1000)/10;
+ const suggested=Math.ceil(resell*(1+rp/100)/10)*10;
+ const wholesaleGuide=Math.ceil(cost*(1+wp/100)/10)*10;
+ out.textContent=`Reseller margin: ${inr(gross(resell))} (${pct(resell)}%). Recommended customer price at ${rp}%: ${inr(suggested)}. Wholesale margin: ${inr(gross(whole))} (${pct(whole)}%); cost-based guide at ${wp}%: ${inr(wholesaleGuide)}.`;
+}
 
 /* ---------- click actions ---------- */
 const ACT={
+ menu:()=>{const staff=isStaffRole();sheet('Menu',`<div class="grid">${[['home','Home'],['catalogue','Catalogue'],[staff?'orders':'checkout',staff?'Orders':'Order'],['wishlist','Wishlist'],['info','Shop info'],['more','More tools']].map(([h,t])=>`<a class="btn full" href="#${h}" data-act="close">${esc(t)}</a>`).join('')}${!S.authenticated?'<a class="btn p full" href="#login" data-act="close">Sign in</a>':''}</div><p class="tiny mute" style="margin-top:12px">Use the bottom bar for the main pages. More tools are grouped here to keep the app simple.</p>`)},
+ authlogin:()=>{lsSet('afterLogin',location.hash||'#home');closeSheet();S.accessGroup='partner';S.accessChoice=S.mode==='wholesale'?'wholesale':'reseller';location.hash='#login';draw(true)},
+ wish:el=>S.authenticated?toggleWish(el.dataset.id):authNeeded('save this saree to your wishlist'),
  accessgroup:el=>{S.accessGroup=el.dataset.group;S.accessChoice='';draw(true)},
  access:el=>{S.accessChoice=el.dataset.access;draw(true)},
  accessback:()=>{if(S.accessChoice)S.accessChoice='';else S.accessGroup='';draw(true)},
@@ -920,6 +948,7 @@ const ACT={
  thumb:el=>{const st=$('#strip');st.children[+el.dataset.i]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})},
  qd:el=>{const i=$('#pq');i.value=Math.min(int(i.max)||1e9,Math.max(int(i.min)||1,int(i.value)+ +el.dataset.d))},
  add:el=>{
+  if(!S.authenticated)return authNeeded('add products to your order');
   const p=P(el.dataset.pid),q=int($('#pq').value),a=avail(p.id),mq=minQ(p,S.mode);
   if(q<mq)return toast(`Minimum order is ${mq} pieces.`,true);if(q>a)return toast(`Only ${a} available.`,true);
   if(S.cart.items.length&&S.cart.mode!==S.mode)return toast('Your open order is for '+(S.cart.mode==='wholesale'?'wholesale':'reselling')+'. Finish or clear it first.',true);
@@ -932,7 +961,7 @@ const ACT={
  dlimg:async el=>{const p=P(el.dataset.pid),m=p.media?.[el.dataset.v];if(!m)return;try{const r=await fetch(mediaUrl(m));if(!r.ok)throw 0;const b=await r.blob();const ext=(m.type||b.type||'').includes('png')?'png':(m.type||b.type||'').includes('webp')?'webp':(m.type||b.type||'').includes('video')?'mp4':'jpg';await S.dl.save({filename:`${p.code}-${el.dataset.v}.${ext}`,data:b});toast('Saved. Attach it in WhatsApp.')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app can\'t save files here. Open the page in a browser to download.':'Could not download this file.',true)}},
  rmcart:el=>{S.cart.items.splice(+el.dataset.i,1);lsSet('cart',S.cart);draw(true)},
  clearcart:()=>{closeSheet();S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);draw(true)},
- sendwa:()=>{const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
+ sendwa:()=>{if(!S.authenticated)return authNeeded('send an order');const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
  sentwa:()=>{},
  signup:()=>sheet('Create a partner account',`${fld('Full name','name','','required autocomplete="name"')}${fld('Email','email','','type="email" required autocomplete="email"')}${fld('Password','password','','type="password" required minlength="8" autocomplete="new-password"')}<label class="f">I want access as<select name="req">${opt('reseller','Reselling partner',S.accessChoice==='reseller'?'reseller':'')}${opt('wholesale','Wholesale buyer',S.accessChoice==='wholesale'?'wholesale':'')}</select></label><p class="tiny mute">Your account is securely assigned by Svara after sign-up.</p>`,{submit:'Create account',onSubmit:async v=>{if(!v.name||!v.email||!v.password)return 'Complete all fields.';if(v.password.length<8)return 'Use at least 8 characters.';await window.svaraSupabaseUser.signUp(v.email.trim(),v.password,v.name.trim());toast('Account created. Check your email if confirmation is required, then sign in.');closeSheet()}}),
  forgot:()=>sheet('Reset your password',`<p class="small">Enter your account email. We’ll email a secure, one-time link to set a new password.</p>${fld('Email','email','','type="email" required autocomplete="email"')}<p class="tiny mute">For security, this message is the same whether or not an account exists. Check spam if it does not arrive in a few minutes.</p>`,{submit:'Email reset link',onSubmit:async v=>{if(!v.email||!v.email.includes('@'))return 'Enter a valid email address.';await window.svaraSupabaseUser.resetPassword(v.email.trim().toLowerCase());toast('If this email belongs to a Svara account, a secure reset link has been sent.');closeSheet()}}),
@@ -1026,6 +1055,7 @@ document.addEventListener('input',ev=>{
  if(t.dataset.filter){S.f[t.dataset.filter]=t.value;const l=$('#live');if(l)l.innerHTML=LIVE[route()]?.()||''}
  if(t.dataset.share)syncShare();
  if(t.id==='mpct')lsSet('marginPct',num(t.value));
+ if(t.dataset.pricecalc!=null||(t.closest('#pe')&&['resell','whole'].includes(t.name)))syncPriceCalc();
  if(t.closest('#co')){if(t.dataset.ci!=null){const it=S.cart.items[+t.dataset.ci];if(it){it[t.dataset.ck]=t.dataset.ck==='qty'?int(t.value):t.value;lsSet('cart',S.cart);chrome()}}syncCo()}
 });
 document.addEventListener('change',ev=>{if(ev.target.closest('#co'))syncCo()});
@@ -1036,9 +1066,9 @@ document.addEventListener('submit',async ev=>{
  const f=ev.target;if(f.closest('#ovl'))return;ev.preventDefault();
  const btn=f.querySelector('button:not([type=button])');if(btn){if(btn.disabled)return;btn.disabled=true}
  try{
-  if(f.id==='resetpass'){const password=f.elements.password.value,confirm=f.elements.confirm.value;if(password.length<8)return $('#reseterr').textContent='Use at least 8 characters.';if(password!==confirm)return $('#reseterr').textContent='Passwords do not match.';await window.svaraSupabaseUser.updatePassword(password);toast('Password updated. Sign in with your new password.');location.hash='#login';location.reload()}
-  if(f.id==='login'){const email=f.elements.email.value.trim(),password=f.elements.password.value;if(!email||!password){$('#loginerr').textContent='Enter your email and password.';return}await window.svaraSupabaseUser.signIn(email,password);S.authenticated=true;toast('Signed in.');location.hash='#home';location.reload()}
-  else if(f.id==='co'){const o=readCo(),e=validateCo(o);if(e){$('#coerr').textContent=e;return}$('#coerr').textContent='';lsSet('me',{...o.by,state:o.cust.state});const id=await createOrder(o,'app');S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);toast('Order placed.');location.hash='#o-'+id}
+  if(f.id==='resetpass'){const password=f.elements.password.value,confirm=f.elements.confirm.value;if(password.length<8)return $('#reseterr').textContent='Use at least 8 characters.';if(password!==confirm)return $('#reseterr').textContent='Passwords do not match.';await window.svaraSupabaseUser.updatePassword(password);toast('Password updated.');location.hash='#login';location.reload()}
+  if(f.id==='login'){const email=f.elements.email.value.trim(),password=f.elements.password.value;if(!email||!password){$('#loginerr').textContent='Enter your email and password.';return}await window.svaraSupabaseUser.signIn(email,password);S.authenticated=true;const next=lsGet('afterLogin','#home')||'#home';lsSet('afterLogin',null);toast('Signed in.');location.hash=next;location.reload()}
+  else if(f.id==='co'){if(!S.authenticated){authNeeded('place this order');return}const o=readCo(),e=validateCo(o);if(e){$('#coerr').textContent=e;return}$('#coerr').textContent='';lsSet('me',{...o.by,state:o.cust.state});const id=await createOrder(o,'app');S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);toast('Order placed.');location.hash='#o-'+id}
   else if(f.id==='trk'){const no=f.elements.no.value.trim().toLowerCase();S.f.trk=no.toUpperCase();if(!no)return;if(!S.db){$('#trkout').innerHTML='<p class="note bad">Can\'t reach the shop data right now.</p>';return}$('#trkout').innerHTML='<div class="sk" style="height:120px"></div>';const s=await S.db.doc('track/'+no).get();$('#trkout').innerHTML=trackHtml(s.exists?s.data():null)}
   else if(f.id==='imp'){
    const m=f.elements.t.value.match(/SVORDER:([A-Za-z0-9_-]+)/);if(!m){$('#imperr').textContent='No order code found. The message needs the line starting with SVORDER:';return}
@@ -1073,7 +1103,7 @@ document.addEventListener('submit',async ev=>{
    if(S.assets)for(const[k]of[...VIEWS,['video']]){const fl=f.elements['m_'+k]?.files?.[0];if(fl){$('#peerr').textContent=`Uploading ${k}…`;const up=await S.assets.upload(fl);media[k]={id:up.id,type:up.contentType}}}
    $('#peerr').textContent='';
    const{id:_x,...rest}=old||{};
-   const n={...rest,code,name:g('pname'),cat:g('cat'),fabric:g('fabric'),design:g('design'),colour:g('colour'),len:g('len'),blouse:g('blouse'),desc:g('desc'),resell:num(g('resell')),whole:num(g('whole')),moq:Math.max(1,int(g('moq'))),suggest:num(g('suggest')),low:int(g('low')),active:f.elements.active.checked,forResell:f.elements.forResell.checked,forWholesale:f.elements.forWholesale.checked,colors:[g('c0'),g('c1'),g('c2')],media,updatedAt:Date.now()};
+   const n={...rest,code,name:g('pname'),cat:g('cat'),fabric:g('fabric'),design:g('design'),colour:g('colour'),len:g('len'),blouse:g('blouse'),desc:g('desc'),resell:num(g('resell')),whole:num(g('whole')),moq:Math.max(1,int(g('moq'))),suggest:num(g('suggest')),cost:num(g('cost')),resellMarginPct:num(g('resellMarginPct')),wholeMarginPct:num(g('wholeMarginPct')),low:int(g('low')),active:f.elements.active.checked,forResell:f.elements.forResell.checked,forWholesale:f.elements.forWholesale.checked,colors:[g('c0'),g('c1'),g('c2')],media,updatedAt:Date.now()};
    await put('products/'+id,n);
    await audit('product',code,`${old?'Updated':'Added'} ${code} ${n.name}`);
    if(old){const ch=[['resell','Reseller price'],['whole','Wholesale rate'],['moq','Wholesale minimum'],['suggest','Suggested price']].filter(([k])=>num(old[k])!==num(n[k])).map(([k,t])=>`${t} ${k==='moq'?old[k]:inr(old[k])} → ${k==='moq'?n[k]:inr(n[k])}`);if(ch.length)await audit('price',code,`${code}: ${ch.join('; ')}`)}
@@ -1172,7 +1202,7 @@ function sub(name,ref,isDoc){
  const[db,user,dl,assets]=await Promise.all(['db','user','downloads','assets'].map(use));
  S.db=db||window.svaraSupabaseDb;S.user=user||window.svaraSupabaseUser;S.dl=dl;S.assets=assets||window.svaraSupabaseAssets;S.dbState=S.db?'ok':'none';
  if(window.svaraSupabaseUser)S.authenticated=!!(await window.svaraSupabaseUser.session());
- if(S.user){const[o,e,w,id,p]=await Promise.all([S.user.isOwner(),S.user.canEdit(),S.user.can('data.write'),S.user.id(),S.user.profile()]);S.me.owner=!!o;S.me.edit=!!e;S.me.write=w;S.me.key=id;S.me.profileRole=p?.role||''}
+ if(S.user){const[o,e,w,id,p]=await Promise.all([S.user.isOwner(),S.user.canEdit(),S.user.can('data.write'),S.user.id(),S.user.profile()]);S.me.owner=!!o;S.me.edit=!!e;S.me.write=w;S.me.key=id;S.me.profileRole=p?.role||'';if(S.authenticated){try{S.wishlist=await S.user.wishlist()}catch(e){console.warn('wishlist',e)}}}
  if(!S.me.key){S.me.key=lsGet('lkey',null);if(!S.me.key){S.me.key='g-'+rid(12);lsSet('lkey',S.me.key)}}
  resolveRole();
  if(!db){Object.keys(S.d).forEach(k=>S.ready[k]=true);render(true);return}

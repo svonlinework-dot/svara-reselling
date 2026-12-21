@@ -29,6 +29,9 @@
       resell: Number(row.reseller_price || 0),
       whole: Number(row.wholesale_price || 0),
       moq: Number(row.wholesale_min_qty || 1),
+      cost: Number(row.reference_cost || 0),
+      resellMarginPct: Number(row.reseller_margin_pct || 15),
+      wholeMarginPct: Number(row.wholesale_margin_pct || 8),
       forResell: row.active !== false,
       forWholesale: row.active !== false,
       media
@@ -138,6 +141,9 @@
             reseller_price: Number(value.resell || 0),
             wholesale_price: Number(value.whole || 0),
             wholesale_min_qty: Number(value.moq || 1),
+            reference_cost: Number(value.cost || 0),
+            reseller_margin_pct: Number(value.resellMarginPct || 0),
+            wholesale_margin_pct: Number(value.wholeMarginPct || 0),
             active: value.active !== false,
             updated_at: new Date().toISOString()
           };
@@ -215,12 +221,35 @@
     async canEdit() { const p = await this.profile(); return !!p?.active && ['owner','team'].includes(p.role); },
     async can(permission) { return this.canEdit(); },
     async profiles(ids) { const { data } = await client.from('user_profiles').select('id,full_name').in('id', ids); return Object.fromEntries((data || []).map(p => [p.id, { name: p.full_name }])); },
-    async signIn(email, password) { const { error } = await client.auth.signInWithPassword({ email, password }); if (error) throw error; },
+    async signIn(email, password) {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      // The database binds only partner accounts. Owner and teammate accounts can
+      // use multiple devices, while partner accounts are locked server-side.
+      let deviceId = localStorage.getItem('svara_device_id');
+      if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem('svara_device_id', deviceId); }
+      const result = await client.rpc('bind_svara_partner_device', { p_device_id: deviceId });
+      if (result.error) { await client.auth.signOut(); throw result.error; }
+    },
     async signUp(email, password, name) { const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: name } } }); if (error) throw error; return data.user?.id || null; },
     // The recovery token is issued and verified by Supabase; never by the browser.
     async resetPassword(email) { const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: 'https://svonlinework-dot.github.io/svara-reselling/www/' }); if (error) throw error; },
     async updatePassword(password) { const { error } = await client.auth.updateUser({ password }); if (error) throw error; },
     async signOut() { await client.auth.signOut(); }
+    ,async wishlist() {
+      const id = await this.id(); if (!id) return [];
+      const { data, error } = await client.from('product_wishlists').select('product_id').eq('user_id', id);
+      if (error) throw error;
+      return (data || []).map(row => row.product_id);
+    }
+    ,async toggleWishlist(productId, shouldSave) {
+      const id = await this.id(); if (!id) throw new Error('Please sign in first.');
+      const query = client.from('product_wishlists');
+      const result = shouldSave
+        ? await query.upsert({ user_id: id, product_id: productId }, { onConflict: 'user_id,product_id' })
+        : await query.delete().eq('user_id', id).eq('product_id', productId);
+      if (result.error) throw result.error;
+    }
   };
   const assets = {
     async upload(file) {
