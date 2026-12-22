@@ -334,10 +334,10 @@ const canSave=()=>S.db&&S.me.write!==false&&(S.me.edit||S.me.write===true);
 /* ---------- stock math ---------- */
 const rowsFor=pid=>S.d.stock.filter(r=>r.pid===pid);
 const rowAv=r=>Math.max(0,int(r.onHand)-int(r.reserved));
-const avail=pid=>rowsFor(pid).reduce((a,r)=>a+rowAv(r),0);
+const avail=pid=>{const rows=rowsFor(pid);return rows.length?rows.reduce((a,r)=>a+rowAv(r),0):(P(pid)?.inStock?999:0)};
 const lowAt=p=>int(p.low||3);
 const avState=p=>{const a=avail(p.id);return a<=0?'out':a<=lowAt(p)?'low':'in'};
-const avBadge=p=>{const s=avState(p),a=avail(p.id);return s==='out'?'<span class="badge out">Out of stock</span>':s==='low'?`<span class="badge low">Only ${a} left</span>`:`<span class="badge">${a} in stock</span>`};
+const avBadge=p=>{const s=avState(p),a=avail(p.id);if(!isStaffRole())return s==='out'?'<span class="badge out">Out of stock</span>':'<span class="badge">Available</span>';return s==='out'?'<span class="badge out">Out of stock</span>':s==='low'?`<span class="badge low">Only ${a} left</span>`:`<span class="badge">${a} in stock</span>`};
 const locName=id=>(S.d.locations.find(l=>l.id===id)||{}).name||'Stock point';
 const venName=id=>(S.d.vendors.find(v=>v.id===id)||{}).name||(isStaffRole()?'Vendor':'—');
 const priceFor=(p,mode)=>mode==='wholesale'?num(p.whole):num(p.resell);
@@ -523,7 +523,7 @@ function vProduct(id){
  ${VIEWS.some(([k])=>!p.media?.[k]?.id)?`<p class="tiny mute">Views marked "Sample image" have no real photo yet${can('products')?'. Add photos in Edit.':'.'}</p>`:''}</div>
  <div><div class="row sp"><span class="mute small">${esc(p.code)} · ${esc(p.cat||'')}</span>${p.sample?'<span class="sample">Sample product</span>':''}</div><h1 style="margin:2px 0 8px">${esc(p.name)}</h1>
  <div class="row sp"><div class="price">${inr(price)}</div><button type="button" class="btn sm" data-act="wish" data-id="${esc(p.id)}" aria-label="${wished(p.id)?'Remove from':'Save to'} wishlist">${wished(p.id)?'♥ Saved':'♡ Save'}</button></div><p class="small mute" style="margin:2px 0 10px">${w?`Wholesale rate per piece · minimum order ${mq} pieces`:'Reseller price per piece (your cost). Add your margin when you share.'}</p>
- <p style="margin:0 0 10px"><b class="${a<=0?'bad':a<=lowAt(p)?'warn':'ok'}">${a<=0?'Out of stock':a<=lowAt(p)?`Low stock: ${a} available`:`In stock: ${a} available`}</b></p>
+ <p style="margin:0 0 10px"><b class="${a<=0?'bad':a<=lowAt(p)?'warn':'ok'}">${!staff?(a<=0?'Out of stock':'Available now'):a<=0?'Out of stock':a<=lowAt(p)?`Low stock: ${a} available`:`In stock: ${a} available`}</b></p>
  ${staff?`<div class="card small" style="margin-bottom:10px"><div class="row sp"><span>Reseller price</span><b>${inr(p.resell)}</b></div><div class="row sp"><span>Wholesale rate (min ${int(p.moq||1)})</span><b>${inr(p.whole)}</b></div>${sup.length&&S.realRole==='admin'?sup.map(x=>`<div class="row sp mute"><span>Cost from ${esc(venName(x.vid))}</span><span>${inr(x.cost)}</span></div>`).join(''):''}<div class="row" style="margin-top:8px">${can('products')||can('pricing')?`<a class="btn sm" href="#edit-${esc(p.id)}">Edit saree</a>`:''}${can('stock')?`<button class="btn sm" data-act="receive" data-pid="${esc(p.id)}">Receive stock</button>`:''}</div></div>`:''}
  <table class="spec"><tbody>${[['Product code',p.code],['Type',p.cat],['Fabric',p.fabric],['Design',p.design],['Colour',p.colour],['Length',p.len],['Blouse',p.blouse]].filter(x=>x[1]).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
  ${p.desc?`<p class="small">${esc(p.desc)}</p>`:''}

@@ -43,6 +43,7 @@
       cost: Number(row.reference_cost || 0),
       resellMarginPct: Number(row.reseller_margin_pct || 15),
       wholeMarginPct: Number(row.wholesale_margin_pct || 8),
+      inStock: row.in_stock === true,
       forResell: row.active !== false,
       forWholesale: row.active !== false,
       media
@@ -82,7 +83,20 @@
     };
   };
 
-  const tableQuery = (table, state) => {
+  const tableQuery = async (table, state) => {
+    // The safe catalogue RPC returns role-appropriate prices and availability.
+    // A short compatibility fallback keeps the app usable until its SQL migration is run.
+    if (table === 'products') {
+      const result = await client.rpc('svara_catalogue');
+      if (!result.error) {
+        let rows = Array.isArray(result.data) ? result.data : (result.data || []);
+        for (const w of state.where || []) rows = rows.filter(row => row[w.field] === w.value);
+        if (state.order) rows = rows.slice().sort((a, b) => String(a[state.order.field] || '').localeCompare(String(b[state.order.field] || '')) * (state.order.dir === 'desc' ? -1 : 1));
+        if (state.limit) rows = rows.slice(0, state.limit);
+        return { data: rows, error: null };
+      }
+      if (result.error.code !== 'PGRST202') return result;
+    }
     let query = table === 'products'
       ? client.from('products').select('*, product_images(*)')
       : table === 'orders'
