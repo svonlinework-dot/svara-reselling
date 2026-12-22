@@ -181,8 +181,12 @@
           return data;
         }
         if (table === 'orders') {
+          const { data: authData } = await client.auth.getUser();
+          const actorId = authData?.user?.id || null;
+          if (!actorId) throw new Error('Please sign in before placing an order.');
+          const isExistingOrder = id && id.length === 36;
           const orderRow = {
-            ...(id && id.length === 36 ? { id } : {}),
+            ...(isExistingOrder ? { id } : { created_by: actorId }),
             order_number: value.no,
             mode: value.mode === 'wholesale' ? 'wholesale' : 'resell',
             customer_name: value.cust?.name || 'Customer',
