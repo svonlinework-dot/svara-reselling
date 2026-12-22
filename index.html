@@ -297,9 +297,9 @@ const wa=(phone,text)=>{const d=normPhone(phone);return 'https://wa.me/'+(d.leng
 const STATES=['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'];
 const VIEWS=[['flat','Flat-lay'],['pallu','Pallu'],['border','Border'],['body','Body'],['blouse','Blouse']];
 const PAYM=['UPI','Google Pay','PhonePe','Paytm','Bank transfer (NEFT/IMPS/RTGS)','Cash','Cheque','Other'];
-const ST={new:['New','#5b6472'],pay_pending:['Payment pending','#b26a00'],paid:['Paid','#1d6b3a'],reserved:['Stock reserved','#5b3c88'],packing:['Packing','#8a5a00'],billed:['Billed','#0b5f82'],dispatched:['Dispatched','#0b4f6c'],in_transit:['Tracking updated','#0b4f6c'],delivered:['Delivered','#1d6b3a'],cancelled:['Cancelled','#6e5a5f'],issue:['Return / issue','#a3142d']};
-const FLOW=['new','pay_pending','reserved','packing','billed','dispatched','in_transit','delivered'];
-const FLOWL=['New','Payment','Reserved','Packing','Billed','Dispatched','Tracking','Delivered'];
+const ST={new:['Awaiting availability check','#5b6472'],pay_pending:['Available · payment due','#b26a00'],paid:['Payment verified','#1d6b3a'],reserved:['Stock reserved · billing ready','#5b3c88'],packing:['Packing','#8a5a00'],billed:['Billed · dispatch ready','#0b5f82'],dispatched:['Dispatched','#0b4f6c'],in_transit:['Tracking updated','#0b4f6c'],delivered:['Delivered','#1d6b3a'],cancelled:['Cancelled','#6e5a5f'],issue:['Return / issue','#a3142d']};
+const FLOW=['new','pay_pending','paid','reserved','packing','billed','dispatched','in_transit','delivered'];
+const FLOWL=['Submitted','Availability','Payment','Reserved','Packing','Billing','Dispatch','Tracking','Delivered'];
 const lbl=s=>(ST[s]||[s])[0];
 const stPill=s=>`<span class="st" style="background:${(ST[s]||[0,'#555'])[1]}">${esc(lbl(s))}</span>`;
 const PERMS=[['orders','Create and manage orders'],['stock','Stock: receive, adjust, damaged'],['packing','Packing'],['billing','Billing / invoices'],['dispatch','Dispatch'],['tracking','Tracking and delivery'],['payments','Verify payments'],['products','Products and media'],['pricing','Change prices'],['vendors','Vendors and stock points'],['reports','Reports'],['setup','Business settings'],['users','Users and permissions']];
@@ -639,11 +639,25 @@ function vOrders(){
  ${staff?`<div class="chips"><button class="chip ${!S.f.omode?'on':''}" data-act="f" data-k="omode" data-v="">Both</button><button class="chip ${S.f.omode==='resell'?'on':''}" data-act="f" data-k="omode" data-v="resell">Reselling</button><button class="chip ${S.f.omode==='wholesale'?'on':''}" data-act="f" data-k="omode" data-v="wholesale">Wholesale</button></div>`:''}
  <input type="search" placeholder="Search order no., name, phone, tracking no." value="${esc(S.f.oq)}" data-filter="oq" aria-label="Search orders"><div id="live" style="margin-top:12px">${ordList()}</div>`;
 }
+function vWorkflow(){
+ if(!isStaffRole())return empty('Not available','This page is for the Svara owner and teammates.','<a class="btn" href="#home">Home</a>');
+ const stages=[
+  ['new','1. Check availability','Confirm each requested saree is physically available. If not, record the reason and offer an alternative.'],
+  ['pay_pending','2. Await payment','Send payment instructions after availability is confirmed.'],
+  ['paid','3. Payment verified','A payment-authorised teammate verifies the UTR in the bank or UPI statement.'],
+  ['reserved','4. Billing and pack queue','Stock is reserved. Billing creates the invoice, then packing begins.'],
+  ['packing','5. Packing','Use the packing list and quality-check the saree before sealing.'],
+  ['billed','6. Ready to dispatch','Invoice is ready. Add courier, AWB and dispatch date.'],
+  ['dispatched','7. In transit','Send tracking details and save courier updates.']
+ ];
+ return `<div class="row sp"><div><h1 style="margin:0">Order workflow</h1><p class="small mute" style="margin:4px 0">A separate work queue for the owner and team.</p></div><a class="btn sm" href="#orders">All orders</a></div><div class="grid g2" style="margin-top:14px">${stages.map(([status,title,help])=>{const orders=S.d.orders.filter(o=>o.status===status);return `<section class="card"><div class="row sp"><h3 style="margin:0">${title}</h3><b>${orders.length}</b></div><p class="tiny mute">${help}</p>${orders.length?orders.slice(0,8).map(o=>`<a class="row sp small" style="padding:7px 0;border-top:1px solid var(--line);text-decoration:none" href="#o-${esc(o.id)}"><span><b>${esc(o.no)}</b><br><span class="tiny mute">${esc(o.cust?.name||o.by?.name||'Customer')}</span></span>${stPill(o.status)}</a>`).join(''):'<p class="small mute">No orders in this step.</p>'}</section>`}).join('')}</div><section class="card" style="margin-top:14px"><h3>Customer view</h3><p class="small mute">Partners see their own order timeline: submitted → availability confirmation → payment verified → packing → billing → dispatch → tracking → delivered. They cannot see internal stock, invoices, other orders, or payment verification records.</p></section>`;
+}
 const addr=c=>[c.l1,c.l2,c.lm&&('Near '+c.lm),c.city,c.dist,c.state&&(c.state+(c.pin?' – '+c.pin:''))].filter(Boolean).join(', ');
 function orderActions(o){
  const s=o.status,t=tot(o),A=[],b=(act,txt,cls='')=>A.push(`<button class="btn ${cls}" data-act="${act}" data-id="${esc(o.id)}">${txt}</button>`);
- if(['new','pay_pending','paid'].includes(s)||(t.bal>0&&!['cancelled'].includes(s)))if(can('orders')||can('payments'))b('paymodal','Record payment');
- if(s==='new'&&can('orders'))b('reqpay','Ask for payment','p');
+ if(['pay_pending','paid'].includes(s)||(t.bal>0&&!['new','cancelled'].includes(s)))if(can('orders')||can('payments'))b('paymodal','Record payment');
+ if(s==='new'&&(can('orders')||can('stock'))){b('stockok','Confirm availability','p');b('stockno','Not available');}
+ if(s==='pay_pending'&&can('orders'))b('reqpay','Send payment request','p');
  if(['new','pay_pending'].includes(s)&&S.role==='admin')b('credit','Approve credit terms');
  if(s==='paid'&&can('payments'))b('reserve','Reserve stock','p');
  if(s==='reserved'&&can('packing'))b('packing','Start packing','p');
@@ -667,7 +681,7 @@ function vOrder(id){
  <div class="card"><h3>Items</h3><table><thead><tr><th>Saree</th><th class="num">Qty</th><th class="num">Price</th>${w?'':'<th class="num">Sells at</th>'}</tr></thead><tbody>${o.items.map(i=>`<tr><td><a href="#p-${esc(i.pid)}">${esc(i.name)}</a><div class="tiny mute">${esc(i.code)}${staff&&i.alloc?.length?' · from '+i.alloc.map(a=>`${esc(locName(S.d.stock.find(r=>r.id===a.sid)?.loc))} ×${a.q}`).join(', '):''}</div></td><td class="num">${i.qty}</td><td class="num">${inr(i.unit)}</td>${w?'':`<td class="num">${inr(i.sell)}</td>`}</tr>`).join('')}</tbody></table>${sumHtml(o)}</div>
  <div class="card" style="margin-top:12px"><h3>Payment</h3><p class="small">Method chosen: <b>${esc(o.paym)}</b>${o.pay?.credit?` · <span class="ok">Credit approved</span>${o.pay.credit.due?' (due '+fmtD(o.pay.credit.due)+')':''}`:''}</p><div class="row sp"><span>Verified paid</span><b class="ok">${inr(t.paid)}</b></div>${t.pend?`<div class="row sp"><span>Waiting for verification</span><b class="warn">${inr(t.pend)}</b></div>`:''}<div class="row sp"><span>Balance due</span><b class="${t.bal>0?'bad':'ok'}">${inr(t.bal)}</b></div>
  ${ent.length?`<table style="margin-top:8px"><tbody>${ent.map(e=>`<tr><td>${inr(e.amt)} · ${esc(e.method)}<div class="tiny mute">Ref ${esc(e.ref||'—')} · ${fmtD(e.date)} · added by ${esc(who(e.by))}</div>${e.proof?`<a class="tiny" href="${mediaUrl({id:e.proof})}" target="_blank" rel="noopener">View screenshot</a>`:''}${e.note?`<div class="tiny">${esc(e.note)}</div>`:''}</td><td class="num">${e.st==='verified'?`<span class="ok small">Verified</span><div class="tiny mute">${esc(who(e.vBy))}</div>`:e.st==='rejected'?'<span class="bad small">Rejected</span>':`<span class="warn small">Not verified</span>${can('payments')?`<div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn sm p" data-act="verify" data-id="${esc(o.id)}" data-e="${esc(e.id)}">Verify</button><button class="btn sm d" data-act="reject" data-id="${esc(o.id)}" data-e="${esc(e.id)}">Reject</button></div>`:''}`}</td></tr>`).join('')}</tbody></table>`:'<p class="small mute">No payment recorded yet.</p>'}
- ${!staff&&t.bal>0&&o.status!=='cancelled'?`<button class="btn" style="margin-top:8px" data-act="paymodal" data-id="${esc(o.id)}">I have paid: add reference</button>`:''}
+ ${!staff&&t.bal>0&&['pay_pending','paid'].includes(o.status)?`<button class="btn" style="margin-top:8px" data-act="paymodal" data-id="${esc(o.id)}">I have paid: add reference</button>`:''}
  <p class="tiny mute">A payment counts only after someone with payment rights checks it in the bank or UPI account. Screenshots are kept for reference only.</p></div>
  ${o.disp?.courier?`<div class="card" style="margin-top:12px"><h3>Dispatch</h3><table class="spec"><tbody><tr><td>Courier</td><td>${esc(o.disp.courier)}</td></tr><tr><td>Tracking no.</td><td>${esc(o.disp.awb)}</td></tr><tr><td>Dispatch date</td><td>${fmtD(o.disp.date)}</td></tr><tr><td>Shipping cost</td><td>${inr(o.disp.charge)}</td></tr>${o.disp.url&&/^https:\/\//.test(o.disp.url)?`<tr><td>Tracking page</td><td><a href="${esc(o.disp.url)}" target="_blank" rel="noopener">Open</a></td></tr>`:''}${(o.disp.updates||[]).map(u=>`<tr><td>${fmtDT(u.at)}</td><td>${esc(u.note)}</td></tr>`).join('')}${o.deliv?`<tr><td>Delivered</td><td>${fmtD(o.deliv.date)} · confirmed by ${esc(o.deliv.conf)}${o.deliv.note?' · '+esc(o.deliv.note):''}</td></tr>`:''}</tbody></table></div>`:''}
  ${o.issue?`<div class="card" style="margin-top:12px"><h3>Return / issue</h3><p class="small"><b>${esc(o.issue.type)}</b> · ${fmtDT(o.issue.at)}<br>${esc(o.issue.note)}${o.issue.restock?`<br>Restocked: ${esc(o.issue.restock)}`:''}</p></div>`:''}
@@ -771,7 +785,7 @@ function vImport(){
 
 /* ---------- more ---------- */
 function vMore(){
- const L=[['reports','Reports','Sales, margins, payments due, stock sold','reports'],['vendors','Vendors and stock points','Contacts, purchase costs, vendor stock','vendors'],['audit','Change history','Who changed stock, prices, payments and orders','reports'],['import','Add order from WhatsApp','Paste a reseller\'s WhatsApp order','orders'],...(isStaffRole()?[['track','Track an order','Look up status by order number',null]]:[]),['info','Shop info for buyers','What resellers and buyers see',null],['setup','Setup','Business details, payments, delivery, users','setup']].filter(x=>!x[3]||can(x[3]));
+ const L=[...(isStaffRole()?[['workflow','Order workflow','Availability, payment, billing, packing and dispatch queues','orders']]:[]),['reports','Reports','Sales, margins, payments due, stock sold','reports'],['vendors','Vendors and stock points','Contacts, purchase costs, vendor stock','vendors'],['audit','Change history','Who changed stock, prices, payments and orders','reports'],['import','Add order from WhatsApp','Paste a reseller\'s WhatsApp order','orders'],...(isStaffRole()?[['track','Track an order','Look up status by order number',null]]:[]),['info','Shop info for buyers','What resellers and buyers see',null],['setup','Setup','Business details, payments, delivery, users','setup']].filter(x=>!x[3]||can(x[3]));
  return `<h1>More</h1><div class="grid g2">${L.map(([h,t,d])=>`<a class="card oc" href="#${h}"><b>${t}</b><div class="small mute">${d}</div></a>`).join('')}</div>${S.realRole==='admin'?`<div class="card" style="margin-top:14px"><h3>Preview the app as</h3><p class="small mute">See exactly what each role sees. Your own access does not change.</p><div class="chips">${[['','Owner'],['staff','Staff'],['reseller','Reseller'],['wholesale','Wholesale buyer']].map(([k,t])=>`<button class="chip ${(S.preview||'')===k?'on':''}" data-act="preview" data-v="${k}">${t}</button>`).join('')}</div></div>`:''}`;
 }
 
@@ -844,6 +858,7 @@ function view(r){
  if(r==='login')return vLogin();
  if(r==='reset')return vReset();
  if(r==='orders')return canSave()||isStaffRole()?vOrders():vTrack();
+ if(r==='workflow')return vWorkflow();
  if(r.startsWith('o-'))return vOrder(r.slice(2));
  if(r==='track')return isStaffRole()?vTrack():empty('Not available','Order tracking is available only to the owner and team.','<a class="btn" href="#home">Back to home</a>');
  if(r==='info')return vInfo();
@@ -989,6 +1004,8 @@ const ACT={
   const cur=getO(o.id);await saveOrder(cur,{pay:{...cur.pay,entries:[...(cur.pay?.entries||[]),e]}},cur.status==='new'?'pay_pending':null,'Payment recorded, waiting for verification');
   await audit('payment',o.no,`${o.no}: payment ${inr(amt)} by ${v.method}, ref ${v.ref||'—'} recorded (not verified)`);toast('Payment saved as not verified.');
  }})},
+ stockok:async el=>{const o=getO(el.dataset.id);const short=o.items.map(i=>({i,have:avail(i.pid)})).filter(x=>x.have<x.i.qty);if(short.length){const note=short.map(x=>`${x.i.code}: requested ${x.i.qty}, available ${x.have}`).join('; ');await saveOrder(o,{stockShort:note,issue:{type:'Stock unavailable',note,at:Date.now(),by:S.me.key}},'issue',note);toast('Marked unavailable. The customer must be offered an alternative or refund.',true);return}const n=await saveOrder(o,{availability:{status:'confirmed',at:Date.now(),by:S.me.key},stockShort:''},'pay_pending','Availability confirmed; payment requested');await audit('order',o.no,`${o.no}: all requested items confirmed available`);waSheet(n,'payreq')},
+ stockno:el=>{const o=getO(el.dataset.id);sheet('Mark items unavailable',`${ta('Reason for customer','why','','required','e.g. SV001 is sold out; offer an alternate colour')}`,{submit:'Mark unavailable',onSubmit:async v=>{if(!v.why)return 'Enter the reason or alternate offered.';await saveOrder(o,{issue:{type:'Stock unavailable',note:v.why,at:Date.now(),by:S.me.key}},'issue',v.why);await audit('order',o.no,`${o.no}: availability declined — ${v.why}`);toast('Order marked unavailable.')}})},
  reqpay:async el=>{const o=getO(el.dataset.id);const n=await saveOrder(o,{},'pay_pending','Payment requested');waSheet(n,'payreq')},
  verify:el=>{const o=getO(el.dataset.id),e=o.pay.entries.find(x=>x.id===el.dataset.e);sheet('Verify payment',`<p>${inr(e.amt)} by ${esc(e.method)}<br>Reference <b>${esc(e.ref||'—')}</b> · ${fmtD(e.date)}</p><label class="chk"><input type="checkbox" name="ok"> I checked this amount and reference in our bank / UPI account statement.</label><p class="tiny mute">A screenshot alone is not proof. Only verify after you see the money in your account.</p>`,{submit:'Mark verified',onSubmit:async v=>{
   if(!v.ok)return 'Tick the box to confirm you checked the account.';
