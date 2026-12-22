@@ -2,6 +2,17 @@
   const URL = 'https://aqermvbzsbhmcliiiihp.supabase.co';
   const KEY = 'sb_publishable_f9FPt68n-ydFw6uIVSgwzw_dHXX8d2o';
   const client = window.supabase.createClient(URL, KEY);
+  // Supabase emits this only after it has validated a password-recovery link.
+  // Keep recovery handling in the app instead of treating the link as a normal sign-in.
+  client.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      window.svaraRecoveryMode = true;
+      if (location.hash !== '#reset') {
+        history.replaceState(null, '', location.pathname + location.search + '#reset');
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+    }
+  });
 
   const mapSettings = row => row ? ({
     ...row,
