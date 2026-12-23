@@ -313,15 +313,18 @@
     ,async operations() {
       const profile = await this.profile();
       if (!profile || !['owner', 'team'].includes(profile.role) || !profile.active) return { tasks: [], proofs: [] };
-      const [tasksResult, proofsResult] = await Promise.all([
+      const [tasksResult, proofsResult, teamResult] = await Promise.all([
         client.from('order_tasks').select('*').order('updated_at', { ascending: false }),
-        client.from('order_payment_proofs').select('*').order('created_at', { ascending: false })
+        client.from('order_payment_proofs').select('*').order('created_at', { ascending: false }),
+        client.rpc('svara_team_directory')
       ]);
       if (tasksResult.error) throw tasksResult.error;
       if (proofsResult.error) throw proofsResult.error;
+      if (teamResult.error) throw teamResult.error;
       return {
         tasks: (tasksResult.data || []).map(row => ({ ...row, orderId: row.order_id, assignedTo: row.assigned_to || '', createdBy: row.created_by, createdAt: new Date(row.created_at).getTime(), updatedAt: new Date(row.updated_at).getTime() })),
-        proofs: (proofsResult.data || []).map(row => ({ ...row, orderId: row.order_id, submittedBy: row.submitted_by, reviewedBy: row.reviewed_by || '', createdAt: new Date(row.created_at).getTime() }))
+        proofs: (proofsResult.data || []).map(row => ({ ...row, orderId: row.order_id, submittedBy: row.submitted_by, reviewedBy: row.reviewed_by || '', createdAt: new Date(row.created_at).getTime() })),
+        team: teamResult.data || []
       };
     }
     ,async createTask(value) {
