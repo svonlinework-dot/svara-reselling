@@ -353,6 +353,17 @@
       const { error } = await client.from('order_communications').insert({ order_id: value.orderId, created_by: id, channel: 'whatsapp', template_key: value.template || null, recipient: value.recipient, message: value.message, status: 'sent', sent_at: new Date().toISOString() });
       if (error) throw error;
     }
+    ,async customers() {
+      const id = await this.id(); if (!id) return [];
+      const { data, error } = await client.from('reseller_customers').select('*').eq('reseller_id', id).order('updated_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).map(row => ({ ...row, id: row.id, name: row.full_name, phone: row.phone, l1: row.address_line || '', city: row.city || '', state: row.state || '', pin: row.pincode || '' }));
+    }
+    ,async saveCustomer(value) {
+      const id = await this.id(); if (!id) throw new Error('Please sign in first.');
+      const { error } = await client.from('reseller_customers').upsert({ reseller_id: id, full_name: value.name, phone: value.phone, address_line: value.l1 || null, city: value.city || null, state: value.state || null, pincode: value.pin || null, updated_at: new Date().toISOString() }, { onConflict: 'reseller_id,phone' });
+      if (error) throw error;
+    }
   };
   const assets = {
     async upload(file) {
