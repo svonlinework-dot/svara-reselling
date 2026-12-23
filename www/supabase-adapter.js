@@ -43,6 +43,10 @@
       cost: Number(row.reference_cost || 0),
       resellMarginPct: Number(row.reseller_margin_pct || 15),
       wholeMarginPct: Number(row.wholesale_margin_pct || 8),
+      catalogueStatus: row.catalogue_status || (row.active === false ? 'archived' : 'published'),
+      createdBy: row.created_by || '',
+      reviewNote: row.review_note || '',
+      reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).getTime() : null,
       inStock: row.in_stock === true,
       forResell: row.active !== false,
       forWholesale: row.active !== false,
@@ -155,8 +159,13 @@
           const { error } = await client.from('business_settings').upsert(row); if (error) throw error; return;
         }
         if (table === 'products') {
+          const { data: authData } = await client.auth.getUser();
+          const actorId = authData?.user?.id || null;
+          const isNewProduct = !(id && id !== 'new' && id.startsWith && id.length === 36);
+          if (!actorId) throw new Error('Please sign in before saving a product.');
           const row = {
             ...(id && id !== 'new' && id.startsWith && id.length === 36 ? { id } : {}),
+            ...(isNewProduct ? { created_by: actorId } : {}),
             code: value.code,
             name: value.name,
             category: value.cat || null,
@@ -169,7 +178,8 @@
             reference_cost: Number(value.cost || 0),
             reseller_margin_pct: Number(value.resellMarginPct || 0),
             wholesale_margin_pct: Number(value.wholeMarginPct || 0),
-            active: value.active !== false,
+            catalogue_status: value.catalogueStatus || (value.active !== false ? 'published' : 'draft'),
+            active: value.active === true,
             updated_at: new Date().toISOString()
           };
           const { data, error } = await client.from('products').upsert(row).select('id').single();
@@ -291,6 +301,12 @@
     ,async reviewPartner(userId, decision, partnerType) {
       const { error } = await client.rpc('review_svara_partner', {
         p_user_id: userId, p_decision: decision, p_partner_type: partnerType
+      });
+      if (error) throw error;
+    }
+    ,async reviewProduct(productId, decision, note = '') {
+      const { error } = await client.rpc('review_svara_product', {
+        p_product_id: productId, p_decision: decision, p_note: note || null
       });
       if (error) throw error;
     }
