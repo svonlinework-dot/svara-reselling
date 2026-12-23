@@ -313,18 +313,21 @@
     ,async operations() {
       const profile = await this.profile();
       if (!profile || !['owner', 'team'].includes(profile.role) || !profile.active) return { tasks: [], proofs: [] };
-      const [tasksResult, proofsResult, teamResult] = await Promise.all([
+      const [tasksResult, proofsResult, teamResult, communicationsResult] = await Promise.all([
         client.from('order_tasks').select('*').order('updated_at', { ascending: false }),
         client.from('order_payment_proofs').select('*').order('created_at', { ascending: false }),
-        client.rpc('svara_team_directory')
+        client.rpc('svara_team_directory'),
+        client.from('order_communications').select('*').order('created_at', { ascending: false })
       ]);
       if (tasksResult.error) throw tasksResult.error;
       if (proofsResult.error) throw proofsResult.error;
       if (teamResult.error) throw teamResult.error;
+      if (communicationsResult.error) throw communicationsResult.error;
       return {
         tasks: (tasksResult.data || []).map(row => ({ ...row, orderId: row.order_id, assignedTo: row.assigned_to || '', createdBy: row.created_by, createdAt: new Date(row.created_at).getTime(), updatedAt: new Date(row.updated_at).getTime() })),
         proofs: (proofsResult.data || []).map(row => ({ ...row, orderId: row.order_id, submittedBy: row.submitted_by, reviewedBy: row.reviewed_by || '', createdAt: new Date(row.created_at).getTime() })),
-        team: teamResult.data || []
+        team: teamResult.data || [],
+        communications: (communicationsResult.data || []).map(row => ({ ...row, orderId: row.order_id, createdBy: row.created_by, createdAt: new Date(row.created_at).getTime() }))
       };
     }
     ,async createTask(value) {
@@ -343,6 +346,11 @@
     }
     ,async reviewPaymentProof(id, decision, note = '') {
       const { error } = await client.rpc('review_svara_payment_proof', { p_proof_id: id, p_decision: decision, p_note: note || null });
+      if (error) throw error;
+    }
+    ,async logCommunication(value) {
+      const id = await this.id(); if (!id) throw new Error('Please sign in first.');
+      const { error } = await client.from('order_communications').insert({ order_id: value.orderId, created_by: id, channel: 'whatsapp', template_key: value.template || null, recipient: value.recipient, message: value.message, status: 'sent', sent_at: new Date().toISOString() });
       if (error) throw error;
     }
   };
