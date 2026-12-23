@@ -310,6 +310,38 @@
       });
       if (error) throw error;
     }
+    ,async operations() {
+      const profile = await this.profile();
+      if (!profile || !['owner', 'team'].includes(profile.role) || !profile.active) return { tasks: [], proofs: [] };
+      const [tasksResult, proofsResult] = await Promise.all([
+        client.from('order_tasks').select('*').order('updated_at', { ascending: false }),
+        client.from('order_payment_proofs').select('*').order('created_at', { ascending: false })
+      ]);
+      if (tasksResult.error) throw tasksResult.error;
+      if (proofsResult.error) throw proofsResult.error;
+      return {
+        tasks: (tasksResult.data || []).map(row => ({ ...row, orderId: row.order_id, assignedTo: row.assigned_to || '', createdBy: row.created_by, createdAt: new Date(row.created_at).getTime(), updatedAt: new Date(row.updated_at).getTime() })),
+        proofs: (proofsResult.data || []).map(row => ({ ...row, orderId: row.order_id, submittedBy: row.submitted_by, reviewedBy: row.reviewed_by || '', createdAt: new Date(row.created_at).getTime() }))
+      };
+    }
+    ,async createTask(value) {
+      const id = await this.id(); if (!id) throw new Error('Please sign in first.');
+      const { error } = await client.from('order_tasks').insert({ order_id: value.orderId, title: value.title, task_type: value.type || 'general', assigned_to: value.assignedTo || null, created_by: id });
+      if (error) throw error;
+    }
+    ,async updateTask(id, value) {
+      const { error } = await client.from('order_tasks').update({ status: value.status, assigned_to: value.assignedTo || null, completed_at: value.status === 'done' ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq('id', id);
+      if (error) throw error;
+    }
+    ,async submitPaymentProof(value) {
+      const id = await this.id(); if (!id) throw new Error('Please sign in first.');
+      const { error } = await client.from('order_payment_proofs').insert({ order_id: value.orderId, submitted_by: id, amount: Number(value.amount), reference: value.reference, payment_method: value.method || 'upi', note: value.note || null });
+      if (error) throw error;
+    }
+    ,async reviewPaymentProof(id, decision, note = '') {
+      const { error } = await client.rpc('review_svara_payment_proof', { p_proof_id: id, p_decision: decision, p_note: note || null });
+      if (error) throw error;
+    }
   };
   const assets = {
     async upload(file) {
