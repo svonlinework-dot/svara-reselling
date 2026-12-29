@@ -430,8 +430,10 @@ function chrome(){
  $('#bsub').textContent=S.mode==='wholesale'?'Wholesale':'Reselling';
  const lg=$('#logo');if(s.logoId){if(!lg.querySelector('img'))lg.innerHTML=`<img alt="Svara logo" src="${mediaUrl({id:s.logoId})}">`}else if(lg.dataset.n!==shopName()){lg.innerHTML=crest();lg.dataset.n=shopName()}
  $('#foot').innerHTML=`<b>${esc(shopName())}</b>${[s.address,s.phone&&('Phone '+showPhone(s.phone)),s.gstin&&('GSTIN '+s.gstin)].filter(Boolean).map(esc).join(' · ')||''}`;
- const rl={admin:'Owner / admin',staff:'Staff',reseller:'Reseller',wholesale:'Wholesale buyer'}[S.role]||'Explorer';
- $('#rolePill').textContent=(S.preview&&S.realRole==='admin'?'Preview: ':'')+rl;
+ const actualRole=S.realRole==='visitor'&&S.me.profileRole==='partner'?(S.me.partnerType==='wholesale'?'wholesale':'reseller'):S.realRole;
+ const roleName={admin:'Owner',staff:'Teammate',reseller:'Reseller',wholesale:'Wholesale partner'}[actualRole]||'Guest';
+ const previewName={admin:'Owner',staff:'Teammate',reseller:'Reseller',wholesale:'Wholesale partner'}[S.role]||'Guest';
+ $('#rolePill').textContent=!S.authenticated?'Not signed in':(S.preview&&actualRole==='admin'?`${roleName} logged in · previewing ${previewName}`:`${roleName} logged in`);
  const cartN=S.cart.items.reduce((a,i)=>a+int(i.qty),0);
  const openN=S.d.orders.filter(o=>['new','pay_pending','paid','reserved','packing','billed'].includes(o.status)).length;
  const wishN=S.wishlist.length;
