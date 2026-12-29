@@ -260,6 +260,7 @@
     async canEdit() { const p = await this.profile(); return !!p?.active && ['owner','team'].includes(p.role); },
     async can(permission) { return this.canEdit(); },
     async profiles(ids) { const { data } = await client.from('user_profiles').select('id,full_name').in('id', ids); return Object.fromEntries((data || []).map(p => [p.id, { name: p.full_name }])); },
+    async updateOwnProfile(fullName, phone) { const { error } = await client.rpc('svara_update_my_profile', { p_full_name: fullName, p_phone: phone || null }); if (error) throw error; },
     async signIn(email, password) {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
