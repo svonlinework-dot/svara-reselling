@@ -500,7 +500,7 @@ function modeSwitch(){
 }
 function vCatalogue(){
  const cats=[...new Set(S.d.products.map(p=>p.cat).filter(Boolean))].sort();
- return `<div class="row sp"><h1 style="margin:0">${S.mode==='wholesale'?'Wholesale catalogue':'Reseller catalogue'}</h1>${can('products')?'<a class="btn p sm" href="#edit-new">+ Add saree</a>':''}</div>${modeSwitch()}
+ return `<div class="row sp"><h1 style="margin:0">${S.mode==='wholesale'?'Wholesale catalogue':'Reseller catalogue'}</h1>${can('products')?'<div class="row"><a class="btn sm" href="#edit-new">+ Add product</a><a class="btn p sm" href="#edit-set">+ Add 5-colour set</a></div>':''}</div>${modeSwitch()}
  <label class="f" for="q" style="margin-top:4px">Search</label><input id="q" type="search" placeholder="Name, code, fabric, colour…" value="${esc(S.f.q)}" data-filter="q" autocomplete="off">
  <div class="chips" style="margin-top:8px"><button class="chip ${!S.f.cat?'on':''}" data-act="f" data-k="cat" data-v="">All types</button>${cats.map(c=>`<button class="chip ${S.f.cat===c?'on':''}" data-act="f" data-k="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
  <div class="chips"><button class="chip ${!S.f.av?'on':''}" data-act="f" data-k="av" data-v="">Any stock</button><button class="chip ${S.f.av==='in'?'on':''}" data-act="f" data-k="av" data-v="in">Available</button><button class="chip ${S.f.av==='low'?'on':''}" data-act="f" data-k="av" data-v="low">Low stock</button><button class="chip ${S.f.av==='out'?'on':''}" data-act="f" data-k="av" data-v="out">Out of stock</button></div>
@@ -530,7 +530,7 @@ function vProduct(id){
  <div class="row sp"><div class="price">${inr(price)}</div><button type="button" class="btn sm" data-act="wish" data-id="${esc(p.id)}" aria-label="${wished(p.id)?'Remove from':'Save to'} wishlist">${wished(p.id)?'♥ Saved':'♡ Save'}</button></div><p class="small mute" style="margin:2px 0 10px">${w?`Wholesale rate per piece · minimum order ${mq} pieces`:'Reseller price per piece (your cost). Add your margin when you share.'}</p>
  <p style="margin:0 0 10px"><b class="${a<=0?'bad':a<=lowAt(p)?'warn':'ok'}">${!staff?(a<=0?'Out of stock':'Available now'):a<=0?'Out of stock':a<=lowAt(p)?`Low stock: ${a} available`:`In stock: ${a} available`}</b></p>
  ${staff?`<div class="card small" style="margin-bottom:10px"><div class="row sp"><span>Reseller price</span><b>${inr(p.resell)}</b></div><div class="row sp"><span>Wholesale rate (min ${int(p.moq||1)})</span><b>${inr(p.whole)}</b></div>${sup.length&&S.realRole==='admin'?sup.map(x=>`<div class="row sp mute"><span>Cost from ${esc(venName(x.vid))}</span><span>${inr(x.cost)}</span></div>`).join(''):''}<div class="row" style="margin-top:8px">${can('products')||can('pricing')?`<a class="btn sm" href="#edit-${esc(p.id)}">Edit saree</a>`:''}${can('stock')?`<button class="btn sm" data-act="receive" data-pid="${esc(p.id)}">Receive stock</button>`:''}</div></div>`:''}
- <table class="spec"><tbody>${[['Product code',p.code],['Type',p.cat],['Fabric',p.fabric],['Design',p.design],['Colour',p.colour],['Length',p.len],['Blouse',p.blouse]].filter(x=>x[1]).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+ <table class="spec"><tbody>${[['Product code',p.code],['Set code',p.setCode],['Type',p.cat],['Fabric',p.fabric],['Design',p.design],['Colour',p.colour],['Length',p.len],['Blouse',p.blouse]].filter(x=>x[1]).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
  ${p.desc?`<p class="small">${esc(p.desc)}</p>`:''}
  ${a>0&&(!staff||can('orders'))?`<div class="row" style="margin-top:12px"><div class="qty"><button type="button" data-act="qd" data-d="-1" aria-label="Less">−</button><input id="pq" type="number" inputmode="numeric" min="${mq}" max="${a}" value="${mq}" aria-label="Quantity"><button type="button" data-act="qd" data-d="1" aria-label="More">+</button></div><button class="btn p" style="flex:1" data-act="add" data-pid="${esc(p.id)}">Add to ${w?'bulk ':''}order</button></div>${w&&a<mq?`<p class="small bad">Only ${a} available, below the minimum order of ${mq}.</p>`:''}`:a<=0?'<p class="note">This saree is out of stock, so it can\'t be ordered now.</p>':''}
  <div class="card" style="margin-top:16px"><h3>Share with customers</h3>
@@ -884,6 +884,19 @@ function vEdit(id){
  <p class="bad small" id="peerr" role="alert"></p><div class="row"><button class="btn p">Save saree</button>${id!=='new'&&S.role==='admin'?`<button type="button" class="btn d" data-act="delprod" data-id="${esc(id)}">Delete saree</button>`:''}</div></form>`;
 }
 
+ function vEditSet(){
+  if(!can('products'))return empty('No access','Ask the owner for product permission.');
+  const letters=['A','B','C','D','E'];
+  const cats=[...new Set(['Kanjivaram silk','Banarasi silk','Soft silk','Mysore silk','Silk cotton','Cotton','Tussar','Organza','Georgette','Chiffon',...S.d.products.map(x=>x.cat).filter(Boolean)])];
+  return `<p style="margin:0 0 8px"><a href="#catalogue">← Back to catalogue</a></p><h1>Add a 5-colour saree set</h1><p class="small mute">Shared design and prices, five colour-specific products. Add body, pallu and blouse photos for each colour. Product codes will end in -A through -E.</p>
+  <form id="setpe" novalidate><div class="two"><div class="card"><h3>Shared design details</h3><div class="f2">${fld('Set code prefix','setcode','','required style="text-transform:uppercase"','e.g. SV-101')}${fld('Saree name','pname','','required','e.g. Kanjivaram silk saree')}
+  <label class="f">Type<input name="cat" list="setcats" value=""><datalist id="setcats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>${fld('Fabric','fabric','','required')}${ta('Description','desc','')}
+  </div><h3 style="margin-top:14px">Shared prices</h3><div class="f2">${fld('Reseller price (₹)','resell','','type="number" min="1" required')}${fld('Wholesale rate (₹)','whole','','type="number" min="1" required')}${fld('Wholesale minimum qty','moq','3','type="number" min="1" required')}</div></div>
+  <div class="card"><h3>Five colours and photos</h3><p class="tiny mute">Each colour is saved as its own product, with separate stock and photos.</p>${letters.map(l=>`<div class="card" style="margin-top:10px"><h3 style="margin:0 0 8px">Colour ${l}</h3>${fld('Colour name','colour_'+l,'','required',`e.g. ${l==='A'?'Wine':l==='B'?'Green':l==='C'?'Blue':l==='D'?'Pink':'Gold'}`)}${fld('Opening stock (pieces)','qty_'+l,'0','type="number" min="0" inputmode="numeric"')}<div class="f2">${['body','pallu','blouse'].map(k=>`<label class="f">${k[0].toUpperCase()+k.slice(1)} photo<input type="file" name="media_${l}_${k}" accept="image/jpeg,image/png,image/webp" required></label>`).join('')}</div></div>`).join('')}</div></div>
+  <p class="bad small" id="seterr" role="alert" style="margin-top:10px"></p><button class="btn p full">Save all five colours</button></form>`;
+ }
+
+
 /* ---------- render ---------- */
 const route=()=>decodeURIComponent((location.hash||'#home').slice(1))||'home';
 if(window.svaraRecoveryMode||location.hash.includes('type=recovery')){S.recovery=true;history.replaceState(null,'','#reset')}
@@ -1211,7 +1224,37 @@ document.addEventListener('submit',async ev=>{
    }
    await audit('product','',`${created} product draft${created===1?'':'s'} created by bulk upload`);toast(`${created} private product drafts created.`);location.hash=S.role==='admin'?'#productreview':'#catalogue';
   }
-  else if(f.id==='pe'){
+  else if(f.id==='setpe'){
+    const g=n=>(f.elements[n]?.value||'').trim();
+    const prefix=g('setcode').toUpperCase().replace(/[^A-Z0-9_-]/g,'').replace(/[-_]+$/,'');
+    const letters=['A','B','C','D','E'];
+    if(!prefix||!g('pname')||!g('fabric'))throw{message:'Enter a set code, saree name and fabric.'};
+    if(num(g('resell'))<=0||num(g('whole'))<=0)throw{message:'Enter both shared prices.'};
+    if(!S.assets)throw{message:'Photo upload is not connected in this app session.'};
+    const variants=[];
+    for(const letter of letters){
+     const code=`${prefix}-${letter}`,colour=g('colour_'+letter);
+     if(!colour)throw{message:`Enter the colour name for ${letter}.`};
+     if(S.d.products.some(p=>String(p.code).toUpperCase()===code))throw{message:`Product code ${code} already exists. Choose another set code.`};
+     const media={};
+     for(const view of ['body','pallu','blouse']){
+      const file=f.elements[`media_${letter}_${view}`]?.files?.[0];
+      if(!file)throw{message:`Choose the ${view} photo for colour ${letter}.`};
+      $('#seterr').textContent=`Uploading colour ${letter} · ${view}…`;
+      const up=await S.assets.upload(file,'catalogue'),uploaded={id:up.id,type:up.contentType};media[view]=uploaded;if(view==='body')media.flat=uploaded;
+     }
+     variants.push({letter,code,colour,media,qty:Math.max(0,int(g('qty_'+letter)))});
+    }
+    for(const v of variants){
+     const id=crypto.randomUUID();
+     const product={setCode:prefix,code:v.code,name:g('pname'),cat:g('cat'),fabric:g('fabric'),colour:v.colour,desc:g('desc'),resell:num(g('resell')),whole:num(g('whole')),moq:Math.max(1,int(g('moq'))),low:3,active:true,forResell:true,forWholesale:true,media:v.media,updatedAt:Date.now()};
+     await put('products/'+id,product);
+     if(v.qty>0)await put('stock/'+crypto.randomUUID(),{pid:id,loc:'Main stock',onHand:v.qty,reserved:0,sold:0,damaged:0,received:v.qty});
+     await audit('product',v.code,`Added colour ${v.letter} (${v.colour}) to set ${prefix}`);
+    }
+    $('#seterr').textContent='';toast('All five colours saved.');location.hash='#catalogue';
+   }
+     else if(f.id==='pe'){
    const id0=f.dataset.id,g=n=>(f.elements[n]?.value||'').trim(),old=id0==='new'?null:P(id0);
    const code=g('code').toUpperCase();if(!code||!g('pname'))throw{message:'Enter the product code and name.'};
    const id=old?old.id:crypto.randomUUID();
