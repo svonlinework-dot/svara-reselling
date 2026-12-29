@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Svara Reselling",
+  "short_name": "Svara",
+  "description": "Svara Reselling — premium sarees for reselling and wholesale buyers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6b1430",
+  "icons": [
+    { "src": "svara-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
+
