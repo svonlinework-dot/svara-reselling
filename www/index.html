@@ -521,6 +521,7 @@ function vProduct(id){
  if(!p)return S.ready.products?empty('Saree not found','It may have been removed from the catalogue.','<a class="btn" href="#catalogue">Back to catalogue</a>'):(S.full=false,'<div class="sk" style="height:420px"></div>');
  const w=S.mode==='wholesale',price=priceFor(p,S.mode),a=avail(p.id),mq=minQ(p,S.mode),staff=isStaffRole();
  const views=VIEWS.map(([k,t])=>[k,t]);const hasVid=p.media?.video?.id;
+ const photoViews=VIEWS.filter(([k])=>p.media?.[k]?.id);
  const myPct=num(lsGet('marginPct',15));const sug=num(p.suggest)||Math.ceil(price*(1+myPct/100)/10)*10;
  const sup=S.d.supplies.filter(x=>x.pid===p.id);
  let h=`<p style="margin:0 0 8px"><a href="#catalogue">← Catalogue</a></p><div class="pd"><div class="gal"><div class="strip" id="strip">${views.map(([k,t])=>`<div class="media" data-v="${k}">${mediaHtml(p,k)}<span class="vl">${t}</span></div>`).join('')}${hasVid?`<div class="media"><video controls playsinline preload="metadata" src="${mediaUrl(p.media.video)}"></video><span class="vl">Video</span></div>`:''}</div>
@@ -537,7 +538,8 @@ function vProduct(id){
  ${w?'':`<div class="f2"><label class="f">Your selling price (₹)<input id="sellp" type="number" inputmode="numeric" min="0" value="${sug}" data-share="1"></label><div><span class="f" style="display:block">Your margin</span><b id="mrg" style="font-size:22px;display:block;margin-top:8px"></b></div></div>`}
  <label class="f">Message <span class="h">edit before sharing</span><textarea id="shtxt" style="min-height:180px" data-share="1">${esc(shareText(p,w?price:sug))}</textarea></label>
  <div class="row" style="margin-top:10px"><a class="btn wa" id="wabtn" href="#" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn" data-act="copysh">Copy text</button></div>
- <p class="tiny mute">WhatsApp opens with this text ready; pick the chat and tap Send yourself. Photos can't be attached by a link: ${S.dl?'download them below, then attach them in WhatsApp.':'save them from the gallery, then attach them in WhatsApp.'}</p>
+ <p class="tiny mute">Share a product photo to WhatsApp or another app. In WhatsApp, choose Status if it is offered; otherwise save the photo and add it from WhatsApp Status.</p>
+ ${photoViews.length?`<div class="row" style="margin:8px 0">${photoViews.map(([k,t])=>`<button class="btn sm p" data-act="shareimg" data-pid="${esc(p.id)}" data-v="${k}" aria-label="Share ${esc(t)} photo">↗ Share ${esc(t)}</button>`).join('')}</div>`:'<p class="tiny mute">No product photos are uploaded yet.</p>'}
  ${S.dl?`<div class="row">${VIEWS.filter(([k])=>p.media?.[k]?.id).map(([k,t])=>`<button class="btn sm" data-act="dlimg" data-pid="${esc(p.id)}" data-v="${k}">⬇ ${t}</button>`).join('')}${hasVid?`<button class="btn sm" data-act="dlimg" data-pid="${esc(p.id)}" data-v="video">⬇ Video</button>`:''}${VIEWS.some(([k])=>p.media?.[k]?.id)?'':'<span class="tiny mute">No real photos uploaded yet.</span>'}</div>`:''}
  </div></div></div>`;
  return h;
@@ -1063,6 +1065,7 @@ const ACT={
  copysh:()=>copyText($('#shtxt').value),
  copy:el=>copyText(el.dataset.t),
  dlimg:async el=>{const p=P(el.dataset.pid),m=p.media?.[el.dataset.v];if(!m)return;try{const r=await fetch(mediaUrl(m));if(!r.ok)throw 0;const b=await r.blob();const ext=(m.type||b.type||'').includes('png')?'png':(m.type||b.type||'').includes('webp')?'webp':(m.type||b.type||'').includes('video')?'mp4':'jpg';await S.dl.save({filename:`${p.code}-${el.dataset.v}.${ext}`,data:b});toast('Saved. Attach it in WhatsApp.')}catch(e){if(e?.code!=='declined')toast(e?.code==='host_unavailable'?'This app can\'t save files here. Open the page in a browser to download.':'Could not download this file.',true)}},
+ shareimg:async el=>{const p=P(el.dataset.pid),view=el.dataset.v,m=p?.media?.[view];if(!m?.id)return;try{const r=await fetch(mediaUrl(m));if(!r.ok)throw new Error('Could not load this photo.');const blob=await r.blob(),type=blob.type||m.type||'image/jpeg',ext=type.includes('png')?'png':type.includes('webp')?'webp':'jpg',name=`${p.code}-${view}.${ext}`,file=new File([blob],name,{type});const shareData={files:[file],title:p.name,text:[p.name,p.code,p.colour].filter(Boolean).join(' · ')};if(typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare(shareData))){await navigator.share(shareData);toast('Choose WhatsApp or another app. Pick Status if it is offered.');return}if(S.dl?.save){await S.dl.save({filename:name,data:blob})}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}toast('Photo saved. Add it from WhatsApp Status or another app.')}catch(e){if(e?.name==='AbortError'||e?.code==='declined')return;console.error('share photo',e);toast(e?.message||'Could not share this photo. Try downloading it and sharing from your social app.',true)}},
  rmcart:el=>{S.cart.items.splice(+el.dataset.i,1);lsSet('cart',S.cart);draw(true)},
  clearcart:()=>{closeSheet();S.cart={mode:S.mode,items:[]};lsSet('cart',S.cart);draw(true)},
  sendwa:()=>{if(!S.authenticated)return authNeeded('send an order');if(!partnerApproved()&&!isStaffRole())return approvalNeeded();const o=readCo(),e=validateCo(o,true);if(e){$('#coerr').textContent=e;return}lsSet('me',{...o.by,state:o.cust.state});const txt=waOrderText(o);sheet('Send your order on WhatsApp',`<p class="small">WhatsApp will open with your order. Check it and tap Send. Keep the order code line: the shop uses it to add your order.</p><textarea readonly style="min-height:220px">${esc(txt)}</textarea><a class="btn wa full" target="_blank" rel="noopener" href="${esc(wa(set().whatsapp,txt))}" data-act="sentwa">Open WhatsApp</a><p class="tiny mute">The shop will reply with your order number and payment details. Your order stays here until you clear it.</p><button type="button" class="btn full" style="margin-top:8px" data-act="clearcart">I've sent it: clear my order</button>`)},
@@ -1396,3 +1399,4 @@ function sub(name,ref,isDoc){
 </script>
 </body>
 </html>
+
